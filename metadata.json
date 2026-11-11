@@ -1,0 +1,6 @@
+{
+  "name": "Rockola Neón - Digital Jukebox",
+  "description": "Rockola Neón retro-futurista interactiva con reproductor oficial de YouTube IFrame API, buscador YouTube Data v3, cola de reproducción y efectos de audio retro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
