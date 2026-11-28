@@ -4,39 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Rockola Neón - Digital Jukebox</title>
-    <meta name="description" content="Rockola Neón retro-futurista interactiva con reproductor oficial de YouTube IFrame API, buscador YouTube Data v3, cola de reproducción y efectos de audio retro." />
+    <meta name="description" content="Rockola Neón digital ligera con reproductor oficial de YouTube IFrame API, buscador YouTube Data v3, cola de reproducción y teclado integrado." />
     <meta property="og:title" content="Rockola Neón - Digital Jukebox" />
-    <meta property="og:description" content="Rockola Neón retro-futurista interactiva con reproductor oficial de YouTube IFrame API, buscador YouTube Data v3 y cola de reproducción." />
+    <meta property="og:description" content="Rockola Neón digital ligera con reproductor oficial de YouTube IFrame API, buscador YouTube Data v3 y cola de reproducción." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 
     <style>
       :root {
         --bg-main: #0a0a14;
-        --bg-panel: rgba(18, 18, 32, 0.88);
-        --bg-card: rgba(26, 26, 46, 0.75);
-        --bg-hover: rgba(38, 38, 64, 0.9);
-        
+        --bg-panel: #121220;
+        --bg-card: #1a1a2e;
+        --bg-hover: #252542;
+
         --neon-cyan: #00f3ff;
-        --neon-cyan-glow: 0 0 12px rgba(0, 243, 255, 0.65), 0 0 25px rgba(0, 243, 255, 0.35);
         --neon-magenta: #ff007f;
-        --neon-magenta-glow: 0 0 12px rgba(255, 0, 127, 0.65), 0 0 25px rgba(255, 0, 127, 0.35);
         --neon-purple: #9d4edd;
-        --neon-purple-glow: 0 0 12px rgba(157, 78, 221, 0.65);
         --neon-amber: #ffe600;
-        --neon-amber-glow: 0 0 12px rgba(255, 230, 0, 0.65);
-        
+
         --text-primary: #f8fafc;
         --text-secondary: #94a3b8;
         --text-muted: #64748b;
-        --border-color: rgba(0, 243, 255, 0.25);
-        
-        --font-display: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
-        --font-body: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
-        --font-mono: 'Share Tech Mono', monospace, monospace;
+        --border-color: #164e63;
+
+        --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-mono: ui-monospace, 'Cascadia Mono', 'Roboto Mono', monospace;
       }
 
       * {
@@ -48,45 +41,39 @@
 
       html, body {
         height: 100%;
-        margin: 0;
-        padding: 0;
         background-color: var(--bg-main);
         color: var(--text-primary);
         font-family: var(--font-body);
         font-size: 15px;
         line-height: 1.35;
         overflow: hidden;
-        -webkit-tap-highlight-color: transparent;
-        background-image: 
-          radial-gradient(circle at 15% 15%, rgba(255, 0, 127, 0.12) 0%, transparent 45%),
-          radial-gradient(circle at 85% 85%, rgba(0, 243, 255, 0.12) 0%, transparent 45%),
-          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-        background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
       }
 
-      /* Custom Neon Scrollbar */
+      /* Focus indicator for Android TV D-pad & external keyboard navigation */
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--neon-amber);
+        outline-offset: 2px;
+      }
+
+      /* Lightweight Scrollbar */
       ::-webkit-scrollbar {
         width: 6px;
         height: 6px;
       }
       ::-webkit-scrollbar-track {
-        background: rgba(10, 10, 20, 0.8);
+        background: #0a0a14;
       }
       ::-webkit-scrollbar-thumb {
         background: var(--neon-cyan);
         border-radius: 3px;
-        box-shadow: 0 0 6px var(--neon-cyan);
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: var(--neon-magenta);
       }
 
-      /* Base Buttons & Touch targets */
       button, input, select {
         font-family: inherit;
       }
 
+      /* Base Touch / TV Controls */
       .btn-touch {
         min-height: 38px;
         display: inline-flex;
@@ -96,67 +83,52 @@
         padding: 6px 12px;
         font-weight: 700;
         font-size: 0.82rem;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.4px;
         text-transform: uppercase;
-        border-radius: 8px;
+        border-radius: 6px;
         cursor: pointer;
-        transition: all 0.15s ease-in-out;
         user-select: none;
         border: 1px solid transparent;
       }
 
       .btn-cyan {
-        background: rgba(0, 243, 255, 0.15);
+        background: #0b2b36;
         color: var(--neon-cyan);
         border-color: var(--neon-cyan);
-        box-shadow: 0 0 10px rgba(0, 243, 255, 0.25);
       }
-      .btn-cyan:hover, .btn-cyan:active {
+      .btn-cyan:active,
+      .btn-cyan:hover {
         background: var(--neon-cyan);
         color: #05050d;
-        box-shadow: var(--neon-cyan-glow);
-        transform: translateY(-1px);
       }
 
       .btn-magenta {
-        background: rgba(255, 0, 127, 0.15);
+        background: #360b25;
         color: var(--neon-magenta);
         border-color: var(--neon-magenta);
-        box-shadow: 0 0 10px rgba(255, 0, 127, 0.25);
       }
-      .btn-magenta:hover, .btn-magenta:active {
+      .btn-magenta:active,
+      .btn-magenta:hover {
         background: var(--neon-magenta);
         color: #ffffff;
-        box-shadow: var(--neon-magenta-glow);
-        transform: translateY(-1px);
-      }
-
-      .btn-purple {
-        background: rgba(157, 78, 221, 0.15);
-        color: #d8b4fe;
-        border-color: var(--neon-purple);
-      }
-      .btn-purple:hover, .btn-purple:active {
-        background: var(--neon-purple);
-        color: #ffffff;
-        box-shadow: var(--neon-purple-glow);
       }
 
       .btn-ghost {
-        background: rgba(255, 255, 255, 0.05);
+        background: #1d1d33;
         color: var(--text-primary);
-        border-color: rgba(255, 255, 255, 0.15);
+        border-color: #333355;
       }
-      .btn-ghost:hover, .btn-ghost:active {
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(255, 255, 255, 0.35);
+      .btn-ghost:active,
+      .btn-ghost:hover {
+        background: #2b2b4a;
+        border-color: #555580;
       }
 
       .btn-icon {
         min-height: 38px;
         min-width: 38px;
         padding: 0;
-        border-radius: 8px;
+        border-radius: 6px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -166,350 +138,211 @@
       .app-wrapper {
         height: 100vh;
         height: 100dvh;
-        width: 100vw;
-        max-width: 100%;
-        margin: 0 auto;
-        padding: 8px 12px;
+        width: 100%;
+        padding: 8px 10px;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        box-sizing: border-box;
         overflow: hidden;
       }
 
       /* Header Bar */
       .header-bar {
         flex-shrink: 0;
-        height: 48px;
+        height: 46px;
         background: var(--bg-panel);
-        backdrop-filter: blur(12px);
         border: 1px solid var(--border-color);
-        border-radius: 10px;
-        padding: 4px 14px;
+        border-radius: 8px;
+        padding: 4px 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 243, 255, 0.3);
+        gap: 10px;
       }
 
       .brand {
         display: flex;
         align-items: center;
         gap: 10px;
+        min-width: 0;
       }
 
       .brand-icon {
-        width: 32px;
-        height: 32px;
-        background: linear-gradient(135deg, var(--neon-magenta), var(--neon-cyan));
-        border-radius: 8px;
+        width: 30px;
+        height: 30px;
+        background: var(--neon-magenta);
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: var(--neon-magenta-glow);
+        flex-shrink: 0;
       }
 
       .brand-title {
         font-family: var(--font-display);
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         font-weight: 900;
-        letter-spacing: 1.2px;
-        background: linear-gradient(90deg, #ffffff, var(--neon-cyan), var(--neon-magenta));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        text-shadow: 0 0 16px rgba(0, 243, 255, 0.4);
-        line-height: 1;
+        letter-spacing: 1px;
+        color: var(--neon-cyan);
+        line-height: 1.1;
       }
 
       .brand-badge {
         font-family: var(--font-mono);
         font-size: 0.65rem;
-        color: var(--neon-cyan);
-        background: rgba(0, 243, 255, 0.1);
-        border: 1px solid rgba(0, 243, 255, 0.3);
-        padding: 1px 6px;
-        border-radius: 4px;
-        letter-spacing: 0.5px;
-        display: inline-block;
+        color: var(--neon-magenta);
+        letter-spacing: 0.4px;
       }
 
       .header-actions {
         display: flex;
         align-items: center;
         gap: 8px;
-        flex-wrap: nowrap;
+        flex-shrink: 0;
       }
 
-      .coin-counter {
-        background: rgba(255, 230, 0, 0.08);
-        border: 1px solid rgba(255, 230, 0, 0.35);
-        border-radius: 6px;
-        padding: 4px 10px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-family: var(--font-display);
-        color: var(--neon-amber);
-        font-size: 0.8rem;
-      }
-
-      /* Main Grid Layout - 100% of remaining viewport height */
+      /* Main Grid Layout */
       .main-layout {
         flex: 1;
         min-height: 0;
-        height: calc(100% - 56px);
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 8px;
         overflow: hidden;
       }
 
-      /* Jukebox Arcade Box (Left Column) */
+      /* Left Column: Jukebox Player */
       .jukebox-cabinet {
         height: 100%;
         min-height: 0;
         background: var(--bg-panel);
-        border: 2px solid rgba(0, 243, 255, 0.35);
-        border-radius: 14px;
-        padding: 10px 12px;
-        box-shadow: 
-          0 8px 30px rgba(0, 0, 0, 0.6),
-          0 0 20px rgba(0, 243, 255, 0.15),
-          inset 0 0 20px rgba(157, 78, 221, 0.1);
+        border: 1px solid var(--neon-cyan);
+        border-radius: 10px;
+        padding: 8px 10px;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        position: relative;
-        backdrop-filter: blur(14px);
         overflow: hidden;
       }
 
-      .jukebox-cabinet::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0; height: 3px;
-        background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-purple), var(--neon-cyan));
-        border-radius: 14px 14px 0 0;
-      }
-
-      /* Top Marquee LED */
-      .marquee-container {
+      /* Now Playing Bar (Static, zero CPU marquee) */
+      .now-playing-bar {
         flex-shrink: 0;
-        background: #05050a;
-        border: 1px solid rgba(255, 0, 127, 0.4);
+        background: #080812;
+        border: 1px solid var(--neon-magenta);
         border-radius: 6px;
-        padding: 4px 10px;
+        padding: 5px 10px;
         display: flex;
         align-items: center;
         gap: 8px;
-        box-shadow: inset 0 0 8px rgba(255, 0, 127, 0.2);
-        overflow: hidden;
         height: 32px;
+        overflow: hidden;
       }
 
-      .marquee-led-label {
+      .now-playing-label {
         font-family: var(--font-mono);
         font-size: 0.72rem;
         color: var(--neon-magenta);
-        white-space: nowrap;
-        display: flex;
-        align-items: center;
-        gap: 6px;
         font-weight: 700;
-        letter-spacing: 1px;
-      }
-
-      .led-dot {
-        width: 6px;
-        height: 6px;
-        background: var(--neon-magenta);
-        border-radius: 50%;
-        box-shadow: 0 0 6px var(--neon-magenta);
-        animation: pulseDot 1s infinite alternate ease-in-out;
-      }
-
-      @keyframes pulseDot {
-        0% { opacity: 0.3; transform: scale(0.8); }
-        100% { opacity: 1; transform: scale(1.1); }
-      }
-
-      .marquee-track {
-        flex: 1;
-        overflow: hidden;
         white-space: nowrap;
-        position: relative;
+        flex-shrink: 0;
       }
 
-      .marquee-text {
-        display: inline-block;
+      .now-playing-title {
+        flex: 1;
+        min-width: 0;
         font-family: var(--font-mono);
-        font-size: 0.88rem;
+        font-size: 0.84rem;
         color: #ffffff;
-        text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
-        animation: scrollMarquee 20s linear infinite;
-        padding-left: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      @keyframes scrollMarquee {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-100%); }
-      }
-
-      /* YouTube Official Frame: dynamically fills available height while maintaining 16:9 without overflowing */
+      /* Official YouTube Frame */
       .youtube-frame-wrapper {
         flex: 1;
         min-height: 120px;
-        max-height: calc(100% - 150px);
         width: 100%;
-        aspect-ratio: 16 / 9;
-        margin: 0 auto;
         position: relative;
         background: #000000;
-        border-radius: 8px;
-        border: 2px solid var(--neon-cyan);
-        box-shadow: 0 0 16px rgba(0, 243, 255, 0.35);
+        border-radius: 6px;
+        border: 1px solid var(--neon-cyan);
         overflow: hidden;
       }
-
-      .youtube-corner-accent {
-        position: absolute;
-        width: 12px;
-        height: 12px;
-        border-color: var(--neon-magenta);
-        pointer-events: none;
-        z-index: 2;
-      }
-      .youtube-corner-tl { top: 4px; left: 4px; border-top: 2px solid var(--neon-magenta); border-left: 2px solid var(--neon-magenta); }
-      .youtube-corner-tr { top: 4px; right: 4px; border-top: 2px solid var(--neon-magenta); border-right: 2px solid var(--neon-magenta); }
-      .youtube-corner-bl { bottom: 4px; left: 4px; border-bottom: 2px solid var(--neon-magenta); border-left: 2px solid var(--neon-magenta); }
-      .youtube-corner-br { bottom: 4px; right: 4px; border-bottom: 2px solid var(--neon-magenta); border-right: 2px solid var(--neon-magenta); }
 
       #youtube-player-container {
         width: 100%;
         height: 100%;
       }
 
-      .player-badge-tos {
-        position: absolute;
-        bottom: 6px;
-        right: 8px;
-        background: rgba(0, 0, 0, 0.75);
-        backdrop-filter: blur(4px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: #cbd5e1;
-        font-family: var(--font-mono);
-        font-size: 0.6rem;
-        padding: 1px 5px;
-        border-radius: 3px;
-        pointer-events: none;
-        z-index: 3;
-      }
-
-      /* Equalizer Bar Spectrum */
-      .equalizer-box {
-        flex-shrink: 0;
-        background: rgba(10, 10, 18, 0.9);
-        border: 1px solid rgba(0, 243, 255, 0.25);
-        border-radius: 8px;
-        padding: 5px 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        height: 32px;
-      }
-
-      .equalizer-bars {
-        display: flex;
-        align-items: flex-end;
-        gap: 3px;
-        height: 22px;
-        flex: 1;
-        overflow: hidden;
-      }
-
-      .eq-bar {
-        flex: 1;
-        background: linear-gradient(to top, var(--neon-cyan), var(--neon-magenta));
-        border-radius: 2px 2px 0 0;
-        min-height: 3px;
-        height: 5px;
-        transition: height 0.08s ease;
-        box-shadow: 0 0 4px rgba(0, 243, 255, 0.4);
-      }
-
-      .eq-status-badge {
-        font-family: var(--font-display);
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.8px;
-        padding: 2px 8px;
-        border-radius: 4px;
-        white-space: nowrap;
-      }
-
-      .status-playing {
-        background: rgba(0, 243, 255, 0.15);
-        color: var(--neon-cyan);
-        border: 1px solid var(--neon-cyan);
-        box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
-      }
-
-      .status-paused {
-        background: rgba(255, 230, 0, 0.15);
-        color: var(--neon-amber);
-        border: 1px solid var(--neon-amber);
-      }
-
-      .status-stopped {
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text-muted);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-      }
-
-      /* Progress Bar & Seek */
+      /* Status & Progress Strip */
       .progress-section {
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
       }
 
       .progress-bar-container {
         width: 100%;
         height: 8px;
-        background: rgba(255, 255, 255, 0.1);
+        background: #23233b;
         border-radius: 4px;
         cursor: pointer;
-        position: relative;
         overflow: hidden;
       }
 
       .progress-bar-fill {
         height: 100%;
         width: 0%;
-        background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
-        box-shadow: 0 0 8px var(--neon-cyan);
-        border-radius: 4px;
-        transition: width 0.2s linear;
+        background: var(--neon-cyan);
       }
 
-      .progress-times {
+      .progress-meta {
         display: flex;
+        align-items: center;
         justify-content: space-between;
         font-family: var(--font-mono);
-        font-size: 0.75rem;
+        font-size: 0.76rem;
         color: var(--text-secondary);
+      }
+
+      .eq-status-badge {
+        font-family: var(--font-display);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
+      .status-playing {
+        background: #0b2b36;
+        color: var(--neon-cyan);
+        border: 1px solid var(--neon-cyan);
+      }
+
+      .status-paused {
+        background: #332d09;
+        color: var(--neon-amber);
+        border: 1px solid var(--neon-amber);
+      }
+
+      .status-stopped {
+        background: #1d1d33;
+        color: var(--text-muted);
+        border: 1px solid #333355;
       }
 
       /* Playback Controls Deck */
       .controls-deck {
         flex-shrink: 0;
-        background: rgba(14, 14, 26, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        padding: 8px 12px;
+        background: #0d0d1a;
+        border: 1px solid #262642;
+        border-radius: 8px;
+        padding: 8px 10px;
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -523,40 +356,40 @@
       }
 
       .btn-play-hero {
-        min-height: 48px;
-        min-width: 48px;
+        min-height: 46px;
+        min-width: 46px;
         border-radius: 50%;
         background: var(--neon-magenta);
         color: #ffffff;
-        box-shadow: var(--neon-magenta-glow);
-        border: none;
+        border: 1px solid #ff66b2;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: all 0.15s ease;
       }
+      .btn-play-hero:active,
       .btn-play-hero:hover {
-        transform: scale(1.06);
-        box-shadow: 0 0 20px rgba(255, 0, 127, 0.9);
+        background: #d9006c;
       }
 
       .volume-control-wrap {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 2px 8px;
-        background: rgba(0, 0, 0, 0.3);
+        padding: 2px 6px;
+        background: #080812;
         border-radius: 6px;
+        flex: 1;
+        max-width: 240px;
       }
 
       .volume-slider {
         -webkit-appearance: none;
         appearance: none;
         flex: 1;
-        height: 5px;
+        height: 6px;
         border-radius: 3px;
-        background: rgba(255, 255, 255, 0.2);
+        background: #2e2e4f;
         outline: none;
         cursor: pointer;
       }
@@ -568,7 +401,6 @@
         height: 16px;
         border-radius: 50%;
         background: var(--neon-cyan);
-        box-shadow: 0 0 6px var(--neon-cyan);
         cursor: pointer;
       }
 
@@ -579,20 +411,18 @@
         gap: 8px;
       }
 
-      /* Right Column: Interaction Deck (Tabs) */
+      /* Right Column: Interaction Deck */
       .interaction-deck {
         height: 100%;
         min-height: 0;
         background: var(--bg-panel);
         border: 1px solid var(--border-color);
-        border-radius: 14px;
-        padding: 10px 12px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        border-radius: 10px;
+        padding: 8px 10px;
         display: flex;
         flex-direction: column;
         gap: 8px;
         overflow: hidden;
-        backdrop-filter: blur(14px);
       }
 
       /* Navigation Tabs */
@@ -601,41 +431,37 @@
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 4px;
-        background: rgba(10, 10, 20, 0.8);
+        background: #0a0a14;
         padding: 3px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 6px;
+        border: 1px solid #262642;
       }
 
       .tab-btn {
-        min-height: 38px;
+        min-height: 36px;
         padding: 4px 6px;
         background: transparent;
-        border: none;
+        border: 1px solid transparent;
         color: var(--text-secondary);
-        font-family: var(--font-body);
         font-weight: 700;
-        font-size: 0.85rem;
-        letter-spacing: 0.5px;
-        border-radius: 6px;
+        font-size: 0.84rem;
+        border-radius: 5px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 5px;
-        transition: all 0.2s ease;
       }
 
       .tab-btn:hover {
         color: #ffffff;
-        background: rgba(255, 255, 255, 0.05);
+        background: #1a1a2e;
       }
 
       .tab-btn.active {
-        background: rgba(0, 243, 255, 0.15);
+        background: #0b2b36;
         color: var(--neon-cyan);
-        border: 1px solid var(--neon-cyan);
-        box-shadow: 0 0 10px rgba(0, 243, 255, 0.25);
+        border-color: var(--neon-cyan);
       }
 
       .tab-badge {
@@ -644,11 +470,11 @@
         font-size: 0.7rem;
         font-family: var(--font-mono);
         padding: 1px 5px;
-        border-radius: 8px;
+        border-radius: 6px;
         font-weight: 700;
       }
 
-      /* Tab Content Panels - 100% height, flex-contained */
+      /* Tab Content Panels */
       .tab-pane {
         flex: 1;
         min-height: 0;
@@ -663,7 +489,7 @@
         display: flex;
       }
 
-      /* Queue Tab Elements */
+      /* Queue Tab */
       .queue-header-actions {
         flex-shrink: 0;
         display: flex;
@@ -671,7 +497,7 @@
         justify-content: space-between;
         gap: 8px;
         padding-bottom: 6px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid #262642;
       }
 
       .queue-stats {
@@ -687,39 +513,31 @@
         flex-direction: column;
         gap: 6px;
         overflow-y: auto;
-        padding-right: 4px;
+        padding-right: 2px;
       }
 
       .queue-item {
         background: var(--bg-card);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
-        padding: 6px 10px;
+        border: 1px solid #2b2b4a;
+        border-radius: 6px;
+        padding: 6px 8px;
         display: flex;
         align-items: center;
-        gap: 10px;
-        transition: all 0.15s ease;
+        gap: 8px;
       }
 
       .queue-item:hover {
         background: var(--bg-hover);
-        border-color: rgba(0, 243, 255, 0.35);
-      }
-
-      .queue-item.current-playing-item {
         border-color: var(--neon-cyan);
-        background: rgba(0, 243, 255, 0.1);
-        box-shadow: 0 0 10px rgba(0, 243, 255, 0.25);
       }
 
       .queue-item-thumb {
-        width: 64px;
-        height: 42px;
-        border-radius: 5px;
+        width: 60px;
+        height: 40px;
+        border-radius: 4px;
         object-fit: cover;
         background: #000;
         flex-shrink: 0;
-        border: 1px solid rgba(255, 255, 255, 0.15);
       }
 
       .queue-item-info {
@@ -732,7 +550,7 @@
 
       .queue-item-title {
         font-weight: 700;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
@@ -740,7 +558,7 @@
       }
 
       .queue-item-channel {
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         color: var(--neon-cyan);
         white-space: nowrap;
         overflow: hidden;
@@ -759,21 +577,32 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 10px;
-        padding: 24px 16px;
+        gap: 8px;
+        padding: 20px 14px;
         text-align: center;
         color: var(--text-muted);
         flex: 1;
       }
 
       .empty-state-icon {
-        width: 48px;
-        height: 48px;
+        width: 40px;
+        height: 40px;
         stroke: var(--neon-cyan);
-        opacity: 0.7;
       }
 
-      /* Search Tab Elements */
+      /* Search Tab & Attached Virtual Keyboard */
+      #tab-pane-search {
+        position: relative;
+        overflow: visible;
+      }
+
+      .search-box-container {
+        position: relative;
+        width: 100%;
+        flex-shrink: 0;
+        z-index: 90;
+      }
+
       .search-form {
         flex-shrink: 0;
         display: flex;
@@ -791,36 +620,28 @@
       .search-input {
         width: 100%;
         min-height: 42px;
-        background: rgba(10, 10, 20, 0.9);
+        background: #080812;
         border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 6px 42px 6px 14px;
+        border-radius: 6px;
+        padding: 6px 40px 6px 12px;
         color: #ffffff;
         font-size: 0.92rem;
         outline: none;
-        transition: all 0.2s ease;
-      }
-
-      .search-input::-webkit-search-cancel-button {
-        -webkit-appearance: none;
-        appearance: none;
-        display: none;
       }
 
       .search-input:focus {
         border-color: var(--neon-cyan);
-        box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
       }
 
       .btn-clear-search {
         position: absolute;
-        right: 8px;
+        right: 7px;
         top: 50%;
         transform: translateY(-50%);
         width: 28px;
         height: 28px;
         border-radius: 50%;
-        background: rgba(255, 0, 127, 0.2);
+        background: #360b25;
         border: 1px solid var(--neon-magenta);
         color: var(--neon-magenta);
         display: flex;
@@ -829,24 +650,22 @@
         cursor: pointer;
         font-size: 0.85rem;
         font-weight: 700;
-        transition: all 0.15s ease;
         z-index: 2;
       }
 
-      .btn-clear-search:hover, .btn-clear-search:active {
+      .btn-clear-search:hover,
+      .btn-clear-search:active {
         background: var(--neon-magenta);
         color: #ffffff;
-        box-shadow: var(--neon-magenta-glow);
-        transform: translateY(-50%) scale(1.1);
       }
 
       .search-mode-banner {
         flex-shrink: 0;
-        background: rgba(0, 243, 255, 0.08);
-        border: 1px solid rgba(0, 243, 255, 0.25);
+        background: #0b222c;
+        border: 1px solid #164e63;
         border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 0.8rem;
+        padding: 5px 10px;
+        font-size: 0.78rem;
         color: var(--neon-cyan);
         display: flex;
         align-items: center;
@@ -861,29 +680,28 @@
         flex-direction: column;
         gap: 6px;
         overflow-y: auto;
-        padding-right: 4px;
+        padding-right: 2px;
       }
 
       .result-card {
         background: var(--bg-card);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
-        padding: 6px 10px;
+        border: 1px solid #2b2b4a;
+        border-radius: 6px;
+        padding: 6px 8px;
         display: flex;
         align-items: center;
-        gap: 10px;
-        transition: all 0.15s ease;
+        gap: 8px;
       }
 
       .result-card:hover {
         background: var(--bg-hover);
-        border-color: rgba(255, 0, 127, 0.4);
+        border-color: var(--neon-magenta);
       }
 
       .result-thumb {
-        width: 72px;
-        height: 48px;
-        border-radius: 5px;
+        width: 68px;
+        height: 44px;
+        border-radius: 4px;
         object-fit: cover;
         background: #000;
         flex-shrink: 0;
@@ -899,7 +717,7 @@
 
       .result-title {
         font-weight: 700;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
@@ -907,17 +725,17 @@
       }
 
       .result-channel {
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         color: var(--neon-magenta);
       }
 
       .result-actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
         flex-shrink: 0;
       }
 
-      /* Presets & Classics Tab */
+      /* Classics Tab */
       .genres-selector {
         flex-shrink: 0;
         display: flex;
@@ -929,52 +747,46 @@
       .genre-pill {
         min-height: 34px;
         padding: 4px 10px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #1a1a2e;
+        border: 1px solid #333355;
         color: var(--text-secondary);
         font-weight: 700;
         font-size: 0.8rem;
-        border-radius: 16px;
+        border-radius: 14px;
         cursor: pointer;
         white-space: nowrap;
-        transition: all 0.15s ease;
       }
 
       .genre-pill.active {
         background: var(--neon-magenta);
         color: #ffffff;
         border-color: var(--neon-magenta);
-        box-shadow: var(--neon-magenta-glow);
       }
 
       .classics-grid {
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
         gap: 8px;
         overflow-y: auto;
-        padding-right: 4px;
+        padding-right: 2px;
       }
 
       .classic-card {
         background: var(--bg-card);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
+        border: 1px solid #2b2b4a;
+        border-radius: 6px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        transition: all 0.15s ease;
       }
 
       .classic-card:hover {
         border-color: var(--neon-cyan);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 14px rgba(0, 243, 255, 0.2);
       }
 
       .classic-thumb-wrap {
-        position: relative;
         width: 100%;
         aspect-ratio: 16 / 9;
         background: #000;
@@ -984,26 +796,11 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-      }
-
-      .classic-play-hover {
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.6);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-        cursor: pointer;
-      }
-
-      .classic-card:hover .classic-play-hover {
-        opacity: 1;
+        display: block;
       }
 
       .classic-body {
-        padding: 8px;
+        padding: 7px;
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -1034,7 +831,7 @@
         display: none;
         flex-direction: column;
         gap: 10px;
-        padding-right: 4px;
+        padding-right: 2px;
       }
 
       #tab-pane-settings.active {
@@ -1043,17 +840,17 @@
 
       .settings-card {
         background: var(--bg-card);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        padding: 12px 14px;
+        border: 1px solid #2b2b4a;
+        border-radius: 8px;
+        padding: 12px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
 
       .settings-title {
         font-family: var(--font-display);
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         color: var(--neon-cyan);
         display: flex;
         align-items: center;
@@ -1074,8 +871,8 @@
 
       .form-input {
         min-height: 40px;
-        background: rgba(10, 10, 20, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #080812;
+        border: 1px solid #333355;
         border-radius: 6px;
         padding: 6px 12px;
         color: #ffffff;
@@ -1087,102 +884,76 @@
         outline: none;
       }
 
-      /* Search Tab & Container: relative container for attached on-screen keyboard overlay */
-      #tab-pane-search {
-        position: relative;
-        overflow: visible;
-      }
-
-      .search-box-container {
-        position: relative;
-        width: 100%;
-        flex-shrink: 0;
-        z-index: 90;
-      }
-
-      /* Virtual On-Screen Keyboard: docked directly below search box, overlapping content below */
+      /* Virtual On-Screen Keyboard (Zero blur, zero shadows, instant show/hide) */
       .virtual-keyboard {
         position: absolute;
         top: calc(100% + 4px);
         left: 0;
         right: 0;
         width: 100%;
-        background: rgba(12, 12, 24, 0.98);
+        background: #0c0c18;
         border: 1px solid var(--neon-cyan);
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 243, 255, 0.4);
-        backdrop-filter: blur(20px);
         z-index: 100;
-        padding: 6px 8px 8px;
+        padding: 6px;
         display: none;
         flex-direction: column;
         gap: 4px;
-        border-radius: 10px;
-        box-sizing: border-box;
+        border-radius: 8px;
       }
 
       .virtual-keyboard.active {
         display: flex;
-        animation: fadeInDown 0.16s ease-out;
-      }
-
-      @keyframes fadeInDown {
-        from { opacity: 0; transform: translateY(-6px); }
-        to { opacity: 1; transform: translateY(0); }
       }
 
       .keyboard-top-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         padding-bottom: 4px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid #262642;
       }
 
       .keyboard-title {
-        font-family: var(--font-display);
-        font-size: 0.75rem;
+        font-size: 0.72rem;
+        font-weight: 700;
         color: var(--neon-cyan);
-        letter-spacing: 0.8px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
+        white-space: nowrap;
       }
 
       .keyboard-preview {
         flex: 1;
+        min-width: 0;
         font-family: var(--font-mono);
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding: 2px 8px;
-        background: rgba(0, 0, 0, 0.4);
+        padding: 2px 6px;
+        background: #05050a;
         border-radius: 4px;
-        border: 1px solid rgba(0, 243, 255, 0.2);
-        min-height: 24px;
+        border: 1px solid #164e63;
       }
 
       .btn-close-kb {
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: #1d1d33;
+        border: 1px solid #444466;
         color: #ffffff;
-        padding: 2px 8px;
+        padding: 3px 8px;
         font-size: 0.72rem;
         font-weight: 700;
         border-radius: 4px;
         cursor: pointer;
-        transition: all 0.15s ease;
         display: flex;
         align-items: center;
         gap: 3px;
       }
 
-      .btn-close-kb:hover {
-        background: rgba(255, 0, 127, 0.2);
+      .btn-close-kb:hover,
+      .btn-close-kb:active {
+        background: var(--neon-magenta);
         border-color: var(--neon-magenta);
-        color: var(--neon-magenta);
       }
 
       .keyboard-row {
@@ -1195,13 +966,11 @@
       .kb-key {
         flex: 1;
         max-width: 60px;
-        min-height: 35px;
-        max-height: 38px;
-        background: rgba(26, 26, 46, 0.85);
-        border: 1px solid rgba(0, 243, 255, 0.25);
-        border-radius: 5px;
+        min-height: 36px;
+        background: #1a1a2e;
+        border: 1px solid #2e4a5e;
+        border-radius: 4px;
         color: #ffffff;
-        font-family: var(--font-display);
         font-size: 0.88rem;
         font-weight: 700;
         display: flex;
@@ -1209,48 +978,44 @@
         justify-content: center;
         cursor: pointer;
         user-select: none;
-        transition: all 0.1s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       }
 
-      .kb-key:hover, .kb-key:active {
+      .kb-key:hover,
+      .kb-key:active {
         background: var(--neon-cyan);
         color: #05050d;
-        box-shadow: 0 0 8px var(--neon-cyan);
       }
 
       .kb-key.key-wide {
         flex: 1.4;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
       }
 
       .kb-key.key-space {
         flex: 3.2;
-        font-size: 0.75rem;
-        letter-spacing: 0.5px;
+        font-size: 0.74rem;
       }
 
       .kb-key.key-action {
         flex: 1.8;
-        background: rgba(255, 0, 127, 0.25);
+        background: #360b25;
         border-color: var(--neon-magenta);
         color: var(--neon-magenta);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
       }
 
-      .kb-key.key-action:hover, .kb-key.key-action:active {
+      .kb-key.key-action:hover,
+      .kb-key.key-action:active {
         background: var(--neon-magenta);
         color: #ffffff;
-        box-shadow: var(--neon-magenta-glow);
       }
 
       .kb-key.key-shift.active {
         background: var(--neon-cyan);
-        color: #000000;
-        box-shadow: 0 0 8px var(--neon-cyan);
+        color: #05050d;
       }
 
-      /* Responsive for Mobile / Portrait tablet */
+      /* Responsive Portrait / Small Screen */
       @media (max-width: 899px), (orientation: portrait) and (max-width: 960px) {
         html, body {
           overflow-y: auto;
@@ -1268,7 +1033,7 @@
         .header-bar {
           height: auto;
           flex-wrap: wrap;
-          padding: 8px 12px;
+          padding: 8px 10px;
         }
 
         .main-layout {
@@ -1283,7 +1048,7 @@
         }
 
         .youtube-frame-wrapper {
-          max-height: none;
+          aspect-ratio: 16 / 9;
         }
 
         .queue-list, .search-results-list, .classics-grid, #tab-pane-settings {
@@ -1296,105 +1061,71 @@
       .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(5, 5, 12, 0.92);
-        backdrop-filter: blur(16px);
+        background: rgba(5, 5, 12, 0.94);
         display: flex;
         align-items: center;
         justify-content: center;
         z-index: 1000;
-        padding: 20px;
-        transition: opacity 0.3s ease;
+        padding: 16px;
       }
 
       .modal-box {
         background: var(--bg-panel);
         border: 2px solid var(--neon-cyan);
-        box-shadow: 0 0 40px rgba(0, 243, 255, 0.4), inset 0 0 20px rgba(255, 0, 127, 0.2);
-        border-radius: 20px;
-        max-width: 540px;
+        border-radius: 12px;
+        max-width: 480px;
         width: 100%;
-        padding: 32px 24px;
+        padding: 24px 20px;
         text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 20px;
-        position: relative;
-        animation: scaleUp 0.3s ease-out;
-      }
-
-      @keyframes scaleUp {
-        0% { transform: scale(0.9); opacity: 0; }
-        100% { transform: scale(1); opacity: 1; }
-      }
-
-      .modal-neon-coin {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        background: radial-gradient(circle, var(--neon-amber) 30%, #b45309 100%);
-        box-shadow: var(--neon-amber-glow), 0 0 35px rgba(255, 230, 0, 0.4);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: var(--font-display);
-        font-size: 2.2rem;
-        color: #000;
-        font-weight: 900;
+        gap: 16px;
       }
 
       .modal-title {
         font-family: var(--font-display);
-        font-size: 1.6rem;
+        font-size: 1.45rem;
         font-weight: 900;
-        background: linear-gradient(90deg, #ffffff, var(--neon-cyan), var(--neon-magenta));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: var(--neon-cyan);
       }
 
       .modal-desc {
         color: var(--text-secondary);
-        font-size: 0.95rem;
-        line-height: 1.5;
+        font-size: 0.92rem;
+        line-height: 1.45;
       }
 
-      /* Toast Notification */
+      /* Lightweight Toast Notification */
       .toast-container {
         position: fixed;
-        top: 20px;
-        right: 20px;
+        top: 14px;
+        right: 14px;
         z-index: 1100;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 6px;
         pointer-events: none;
       }
 
       .toast {
-        background: rgba(15, 15, 27, 0.95);
+        background: #121220;
         border: 1px solid var(--neon-cyan);
-        box-shadow: 0 0 16px rgba(0, 243, 255, 0.4);
-        border-radius: 8px;
-        padding: 12px 18px;
+        border-radius: 6px;
+        padding: 9px 14px;
         color: #ffffff;
         font-weight: 600;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         pointer-events: auto;
-        animation: toastIn 0.25s ease-out;
       }
 
-      @keyframes toastIn {
-        from { transform: translateX(50px); opacity: 0; }
-        to { transform: translateX(0); opacity: 1; }
-      }
-
-      /* Icons helper */
+      /* SVG Icons */
       .icon {
-        width: 20px;
-        height: 20px;
+        width: 19px;
+        height: 19px;
         stroke-width: 2;
         stroke: currentColor;
         fill: none;
@@ -1404,14 +1135,12 @@
     </style>
   </head>
   <body>
-    <!-- App Container -->
     <div class="app-wrapper">
-      
       <!-- Top Navigation Header -->
       <header class="header-bar">
         <div class="brand">
-          <div class="brand-icon">
-            <svg class="icon" viewBox="0 0 24 24" style="stroke: #fff; width: 26px; height: 26px;">
+          <div class="brand-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" style="stroke: #fff; width: 20px; height: 20px;">
               <path d="M9 18V5l12-2v13"></path>
               <circle cx="6" cy="18" r="3"></circle>
               <circle cx="18" cy="16" r="3"></circle>
@@ -1419,20 +1148,13 @@
           </div>
           <div>
             <h1 class="brand-title">ROCKOLA NEÓN</h1>
-            <div class="brand-badge">⚡ YOUTUBE ToS COMPLIANT • DIGITAL JUKEBOX</div>
+            <div class="brand-badge">YOUTUBE IFRAME OFFICIAL • EDICIÓN LIGERA</div>
           </div>
         </div>
 
         <div class="header-actions">
-          <!-- Virtual Coin / Token Button -->
-          <button id="btn-insert-coin" class="btn-touch btn-ghost" title="Insertar moneda para simular rocola real">
-            <span style="font-size: 1.2rem;">🪙</span>
-            <span>INSERTAR MONEDA</span>
-            <span class="coin-counter" id="coin-counter-display">CRÉDITOS: 99</span>
-          </button>
-
           <!-- Sound Effects Mute Toggle -->
-          <button id="btn-toggle-sfx" class="btn-touch btn-icon btn-ghost" title="Activar/Silenciar efectos de sonido retro">
+          <button id="btn-toggle-sfx" class="btn-touch btn-icon btn-ghost" title="Activar/Silenciar efectos de sonido">
             <svg id="sfx-icon-on" class="icon" viewBox="0 0 24 24">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -1444,7 +1166,7 @@
           </button>
 
           <!-- Fullscreen Toggle -->
-          <button id="btn-fullscreen" class="btn-touch btn-icon btn-ghost" title="Modo Pantalla Completa (Ideal para Tablet/Fiesta)">
+          <button id="btn-fullscreen" class="btn-touch btn-icon btn-ghost" title="Pantalla Completa">
             <svg class="icon" viewBox="0 0 24 24">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
             </svg>
@@ -1452,55 +1174,31 @@
         </div>
       </header>
 
-      <!-- Main Layout: 2 Columns for Desktop / Tablet -->
+      <!-- Main Layout: 2 Columns -->
       <main class="main-layout">
-        
-        <!-- Column 1: Jukebox Hardware / Official YouTube Player & Audio Deck -->
+        <!-- Column 1: Official YouTube Player & Playback Deck -->
         <section class="jukebox-cabinet">
-          
-          <!-- Marquee LED Top Banner -->
-          <div class="marquee-container">
-            <div class="marquee-led-label">
-              <span class="led-dot"></span>
-              <span>SONANDO EN VIVO:</span>
-            </div>
-            <div class="marquee-track">
-              <span id="current-song-marquee" class="marquee-text">
-                ROCKOLA LISTA • SELECCIONA UNA CANCIÓN O AÑADE DESDE EL CATÁLOGO
-              </span>
-            </div>
+          <!-- Current Track Banner -->
+          <div class="now-playing-bar">
+            <span class="now-playing-label">SONANDO:</span>
+            <span id="current-song-marquee" class="now-playing-title">
+              ROCKOLA LISTA • SELECCIONA UNA CANCIÓN
+            </span>
           </div>
 
-          <!-- YouTube Official Visible IFrame Player (100% compliant) -->
+          <!-- YouTube Official Visible IFrame Player -->
           <div class="youtube-frame-wrapper" id="player-frame-wrapper">
-            <div class="youtube-corner-accent youtube-corner-tl"></div>
-            <div class="youtube-corner-accent youtube-corner-tr"></div>
-            <div class="youtube-corner-accent youtube-corner-bl"></div>
-            <div class="youtube-corner-accent youtube-corner-br"></div>
-            
-            <!-- YouTube Iframe API injects here -->
             <div id="youtube-player-container"></div>
-            
-            <div class="player-badge-tos">YOUTUBE OFFICIAL PLAYER</div>
           </div>
 
-          <!-- Animated Equalizer & Audio State -->
-          <div class="equalizer-box">
-            <div class="equalizer-bars" id="equalizer-bars-container">
-              <!-- 24 equalizer frequency bars injected dynamically -->
-            </div>
-            <div id="playback-status-badge" class="eq-status-badge status-stopped">
-              DETENIDO
-            </div>
-          </div>
-
-          <!-- Playback Scrubber & Times -->
+          <!-- Progress Bar, Time & Status -->
           <div class="progress-section">
-            <div class="progress-bar-container" id="progress-bar-container" title="Hacer clic para saltar a ese punto del tema">
+            <div class="progress-bar-container" id="progress-bar-container" title="Hacer clic para saltar en la canción">
               <div class="progress-bar-fill" id="progress-bar-fill"></div>
             </div>
-            <div class="progress-times">
+            <div class="progress-meta">
               <span id="time-current">0:00</span>
+              <span id="playback-status-badge" class="eq-status-badge status-stopped">DETENIDO</span>
               <span id="time-total">0:00</span>
             </div>
           </div>
@@ -1508,29 +1206,24 @@
           <!-- Playback Controls Deck -->
           <div class="controls-deck">
             <div class="playback-buttons">
-              <!-- Previous Button -->
               <button id="btn-prev-song" class="btn-touch btn-icon btn-cyan" title="Canción anterior">
                 <svg class="icon" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
               </button>
 
-              <!-- Main Hero Play/Pause Button -->
               <button id="btn-play-pause" class="btn-play-hero" title="Reproducir o Pausar">
-                <svg id="icon-play" class="icon" viewBox="0 0 24 24" style="width: 28px; height: 28px; fill: currentColor;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                <svg id="icon-pause" class="icon" viewBox="0 0 24 24" style="width: 28px; height: 28px; fill: currentColor; display: none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                <svg id="icon-play" class="icon" viewBox="0 0 24 24" style="width: 26px; height: 26px; fill: currentColor;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <svg id="icon-pause" class="icon" viewBox="0 0 24 24" style="width: 26px; height: 26px; fill: currentColor; display: none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
               </button>
 
-              <!-- Next Button -->
               <button id="btn-next-song" class="btn-touch btn-icon btn-cyan" title="Siguiente canción">
                 <svg class="icon" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
               </button>
             </div>
 
-            <!-- Volume and Playback Modes -->
             <div class="playback-modes">
-              <!-- Volume -->
-              <div class="volume-control-wrap" style="flex: 1; max-width: 240px;">
-                <button id="btn-mute-player" class="btn-touch btn-icon btn-ghost" style="min-height: 36px; min-width: 36px;" title="Silenciar / Activar sonido">
-                  <svg id="vol-icon" class="icon" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+              <div class="volume-control-wrap">
+                <button id="btn-mute-player" class="btn-touch btn-icon btn-ghost" style="min-height: 34px; min-width: 34px;" title="Silenciar / Activar sonido">
+                  <svg id="vol-icon" class="icon" viewBox="0 0 24 24" style="width: 17px; height: 17px;">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                   </svg>
@@ -1538,12 +1231,11 @@
                 <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="85" title="Volumen general">
               </div>
 
-              <!-- Loop & Shuffle Controls -->
-              <div style="display: flex; gap: 8px;">
-                <button id="btn-loop-mode" class="btn-touch btn-icon btn-ghost" title="Modo Repetir (Bucle)">
+              <div style="display: flex; gap: 6px;">
+                <button id="btn-loop-mode" class="btn-touch btn-icon btn-ghost" title="Modo Repetir">
                   <svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                 </button>
-                <button id="btn-shuffle-queue" class="btn-touch btn-icon btn-ghost" title="Mezclar canciones de la cola (Shuffle)">
+                <button id="btn-shuffle-queue" class="btn-touch btn-icon btn-ghost" title="Mezclar cola">
                   <svg class="icon" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
                 </button>
               </div>
@@ -1551,10 +1243,8 @@
           </div>
         </section>
 
-        <!-- Column 2: Digital Jukebox Deck (Tabs: Queue, Search, Classics, Settings) -->
+        <!-- Column 2: Queue, Search, Classics, Settings -->
         <section class="interaction-deck">
-          
-          <!-- Tabs Navigation Header -->
           <nav class="tabs-header">
             <button class="tab-btn active" data-tab="queue">
               <span>COLA</span>
@@ -1571,34 +1261,36 @@
             </button>
           </nav>
 
-          <!-- TAB 1: COLA DE REPRODUCCIÓN (Queue) -->
+          <!-- TAB 1: COLA -->
           <div id="tab-pane-queue" class="tab-pane active">
             <div class="queue-header-actions">
               <span id="queue-stats-text" class="queue-stats">0 canciones en espera</span>
-              <div style="display: flex; gap: 8px;">
-                <button id="btn-clear-queue" class="btn-touch btn-ghost" style="min-height: 40px; padding: 6px 12px; font-size: 0.85rem;" title="Vaciar toda la cola">
-                  <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  <span>Vaciar Cola</span>
-                </button>
-              </div>
+              <button id="btn-clear-queue" class="btn-touch btn-ghost" style="min-height: 36px; padding: 4px 10px; font-size: 0.8rem;" title="Vaciar toda la cola">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 15px; height: 15px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span>Vaciar Cola</span>
+              </button>
             </div>
 
-            <div id="queue-container-list" class="queue-list">
-              <!-- Rendered via JS -->
-            </div>
+            <div id="queue-container-list" class="queue-list"></div>
           </div>
 
-          <!-- TAB 2: BUSCADOR YOUTUBE (Search & Fallback) -->
+          <!-- TAB 2: BUSCADOR -->
           <div id="tab-pane-search" class="tab-pane">
             <div class="search-box-container">
               <form id="search-form" class="search-form">
                 <div class="search-input-wrap">
-                  <input 
-                    type="search" 
-                    id="search-input" 
-                    class="search-input" 
-                    placeholder="Escribe artista, canción o pega link de YouTube..." 
+                  <!-- inputmode="none" & virtualkeyboardpolicy="manual" prevent Android Gboard from popping up while allowing external keyboards -->
+                  <input
+                    type="text"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="Artista, canción o link de YouTube..."
+                    inputmode="none"
+                    virtualkeyboardpolicy="manual"
                     autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
                   />
                   <button type="button" id="btn-clear-search" class="btn-clear-search" title="Borrar búsqueda" style="display: none;">
                     ✕
@@ -1613,19 +1305,13 @@
               <!-- Virtual On-Screen Keyboard docked directly below the search box -->
               <div id="virtual-keyboard" class="virtual-keyboard" aria-label="Teclado en pantalla">
                 <div class="keyboard-top-bar">
-                  <div class="keyboard-title">
-                    <span>⌨️ TECLADO EN PANTALLA</span>
-                  </div>
-                  <div id="keyboard-preview" class="keyboard-preview" title="Vista previa de texto">
-                    Escribe una canción o artista...
-                  </div>
+                  <span class="keyboard-title">TECLADO</span>
+                  <div id="keyboard-preview" class="keyboard-preview">Escribe canción o artista...</div>
                   <button type="button" id="btn-close-keyboard" class="btn-close-kb" title="Ocultar teclado">
-                    <span>✕</span>
-                    <span>OCULTAR</span>
+                    ✕ OCULTAR
                   </button>
                 </div>
 
-                <!-- Numbers Row -->
                 <div class="keyboard-row">
                   <button type="button" class="kb-key" data-char="1">1</button>
                   <button type="button" class="kb-key" data-char="2">2</button>
@@ -1639,7 +1325,6 @@
                   <button type="button" class="kb-key" data-char="0">0</button>
                 </div>
 
-                <!-- Row 1: QWERTYUIOP -->
                 <div class="keyboard-row">
                   <button type="button" class="kb-key key-letter" data-char="q">Q</button>
                   <button type="button" class="kb-key key-letter" data-char="w">W</button>
@@ -1653,7 +1338,6 @@
                   <button type="button" class="kb-key key-letter" data-char="p">P</button>
                 </div>
 
-                <!-- Row 2: ASDFGHJKLÑ -->
                 <div class="keyboard-row">
                   <button type="button" class="kb-key key-letter" data-char="a">A</button>
                   <button type="button" class="kb-key key-letter" data-char="s">S</button>
@@ -1667,7 +1351,6 @@
                   <button type="button" class="kb-key key-letter" data-char="ñ">Ñ</button>
                 </div>
 
-                <!-- Row 3: SHIFT, ZXCVBNM, BACKSPACE -->
                 <div class="keyboard-row">
                   <button type="button" id="kb-btn-shift" class="kb-key key-wide key-shift active" title="Mayúsculas / Minúsculas">
                     ⇧ MAYÚS
@@ -1684,7 +1367,6 @@
                   </button>
                 </div>
 
-                <!-- Row 4: Symbols, SPACE, CLEAR, SEARCH ACTION -->
                 <div class="keyboard-row">
                   <button type="button" class="kb-key" data-char="." style="max-width: 44px;">.</button>
                   <button type="button" class="kb-key" data-char="-" style="max-width: 44px;">-</button>
@@ -1702,9 +1384,9 @@
             </div>
 
             <div id="search-mode-banner" class="search-mode-banner">
-              <span id="search-mode-text">⚡ Modo API v3 disponible o pega un link directo de YouTube</span>
-              <button id="btn-goto-settings" class="btn-touch btn-ghost" style="min-height: 32px; padding: 4px 10px; font-size: 0.78rem;">
-                ⚙️ Configurar API Key
+              <span id="search-mode-text">Modo API v3 disponible o pega un link directo de YouTube</span>
+              <button id="btn-goto-settings" class="btn-touch btn-ghost" style="min-height: 30px; padding: 3px 8px; font-size: 0.75rem;">
+                API Key
               </button>
             </div>
 
@@ -1715,118 +1397,92 @@
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
                 <p>Escribe el nombre de una canción o artista para buscar en YouTube.</p>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">También puedes pegar cualquier enlace como: <br><code style="color: var(--neon-cyan);">https://www.youtube.com/watch?v=...</code></p>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">También puedes pegar un enlace directo: <code style="color: var(--neon-cyan);">youtube.com/watch?v=...</code></p>
               </div>
             </div>
           </div>
 
-          <!-- TAB 3: CLÁSICOS DE ROCKOLA (Curated Presets) -->
+          <!-- TAB 3: CLÁSICOS -->
           <div id="tab-pane-classics" class="tab-pane">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
               <div class="genres-selector" id="genres-selector">
-                <button class="genre-pill active" data-genre="synthwave">🕹️ Synthwave & Cyber</button>
-                <button class="genre-pill" data-genre="rock80s">🎸 Rock Clásico 80s</button>
-                <button class="genre-pill" data-genre="popretro">🕺 Pop & Disco Retro</button>
-                <button class="genre-pill" data-genre="latinrock">🌴 Rock en Español</button>
+                <button class="genre-pill active" data-genre="synthwave">Synthwave & Cyber</button>
+                <button class="genre-pill" data-genre="rock80s">Rock Clásico 80s</button>
+                <button class="genre-pill" data-genre="popretro">Pop & Disco Retro</button>
+                <button class="genre-pill" data-genre="latinrock">Rock en Español</button>
               </div>
-              <button id="btn-add-all-genre" class="btn-touch btn-cyan" style="min-height: 38px; padding: 6px 14px; font-size: 0.82rem;">
-                + Añadir Todas a la Cola
+              <button id="btn-add-all-genre" class="btn-touch btn-cyan" style="min-height: 34px; padding: 4px 10px; font-size: 0.78rem;">
+                + Añadir Todas
               </button>
             </div>
 
-            <div id="classics-grid-list" class="classics-grid">
-              <!-- Populated dynamically via JS -->
-            </div>
+            <div id="classics-grid-list" class="classics-grid"></div>
           </div>
 
-          <!-- TAB 4: AJUSTES Y CONFIGURACIÓN -->
+          <!-- TAB 4: AJUSTES -->
           <div id="tab-pane-settings" class="tab-pane">
             <div class="settings-card">
-              <h3 class="settings-title">
-                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                <span>Configuración de YouTube Data API v3</span>
-              </h3>
-              
-              <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
-                Para buscar cualquier canción directamente sin límites, puedes conectar tu propia YouTube API Key (gratuita). Se almacena exclusivamente en tu navegador de forma segura.
+              <h3 class="settings-title">Configuración de YouTube Data API v3</h3>
+              <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45;">
+                Conecta tu YouTube API Key gratuita para buscar canciones por texto. Se guarda localmente en tu dispositivo.
               </p>
 
               <div class="form-group">
                 <label class="form-label" for="input-api-key">YouTube Data API v3 Key:</label>
-                <input 
-                  type="password" 
-                  id="input-api-key" 
-                  class="form-input" 
-                  placeholder="AIzaSy..." 
+                <input
+                  type="password"
+                  id="input-api-key"
+                  class="form-input"
+                  placeholder="AIzaSy..."
                   autocomplete="off"
                 />
               </div>
 
-              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button id="btn-save-api-key" class="btn-touch btn-cyan">
-                  Guardar API Key
-                </button>
-                <button id="btn-remove-api-key" class="btn-touch btn-ghost">
-                  Eliminar Key
-                </button>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="btn-save-api-key" class="btn-touch btn-cyan">Guardar API Key</button>
+                <button id="btn-remove-api-key" class="btn-touch btn-ghost">Eliminar Key</button>
               </div>
 
-              <div style="margin-top: 10px; padding: 12px; background: rgba(0, 0, 0, 0.4); border-radius: 8px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
-                💡 <strong>¿No tienes API Key?</strong> No te preocupes: puedes pegar directamente URLs completas o IDs de video en el buscador, o usar la pestaña <em>"Clásicos"</em> para disfrutar de canciones precargadas de inmediato.
+              <div style="padding: 10px; background: #080812; border-radius: 6px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">
+                Sin API Key puedes pegar enlaces directos o IDs de YouTube en el buscador, o usar la pestaña <em>Clásicos</em>.
               </div>
             </div>
 
             <div class="settings-card">
-              <h3 class="settings-title">
-                <span>Estado y Datos de la Rockola</span>
-              </h3>
-              <p style="font-size: 0.9rem; color: var(--text-secondary);">
-                Restaura las canciones predeterminadas o borra los datos guardados en la memoria local.
+              <h3 class="settings-title">Estado de la Rockola</h3>
+              <p style="font-size: 0.86rem; color: var(--text-secondary);">
+                Restaura la cola predeterminada o borra los datos guardados.
               </p>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button id="btn-load-preset-queue" class="btn-touch btn-magenta">
-                  Cargar Cola con Éxitos Synthwave
-                </button>
-                <button id="btn-reset-all-data" class="btn-touch btn-ghost">
-                  Restablecer Rockola
-                </button>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="btn-load-preset-queue" class="btn-touch btn-magenta">Cargar Éxitos Iniciales</button>
+                <button id="btn-reset-all-data" class="btn-touch btn-ghost">Restablecer Rockola</button>
               </div>
             </div>
           </div>
-
         </section>
       </main>
-
     </div>
 
-    <!-- Initial Autoplay Unlock Modal (Chrome/Safari/Mobile compliant) -->
+    <!-- Autoplay Unlock Modal -->
     <div id="unlock-modal" class="modal-overlay">
       <div class="modal-box">
-        <div class="modal-neon-coin">🪙</div>
         <h2 class="modal-title">ACTIVAR ROCKOLA NEÓN</h2>
         <p class="modal-desc">
-          Para cumplir con las políticas de reproducción automática (Autoplay) de los navegadores y habilitar los efectos de sonido sintetizados, haz clic a continuación:
+          Toca el botón para habilitar la reproducción automática oficial de YouTube y los efectos de sonido.
         </p>
-        <button id="btn-activate-jukebox" class="btn-touch btn-magenta" style="min-height: 54px; width: 100%; font-size: 1.1rem; box-shadow: var(--neon-magenta-glow);">
-          🕹️ INSERTAR MONEDA Y ENCEDER ROCKOLA
+        <button id="btn-activate-jukebox" class="btn-touch btn-magenta" style="min-height: 50px; width: 100%; font-size: 1rem;">
+          ENCENDER ROCKOLA
         </button>
-        <div style="font-size: 0.8rem; color: var(--text-muted);">
-          100% YouTube IFrame API Oficial • Reproductor Seguro
+        <div style="font-size: 0.78rem; color: var(--text-muted);">
+          Reproductor Oficial YouTube IFrame API • Modo Ligero
         </div>
       </div>
     </div>
 
-    <!-- Toast Notifications Hub -->
+    <!-- Toast Notifications -->
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- Main Logic Script -->
     <script>
-      /**
-       * ROCKOLA NEÓN - DIGITAL JUKEBOX
-       * Complete Single-File Implementation
-       * 100% YouTube ToS Compliant & Browser Autoplay Compliant
-       */
-
       // --- Curated Preset Catalog Tracks ---
       const CURATED_TRACKS = {
         synthwave: [
@@ -1855,7 +1511,7 @@
         ]
       };
 
-      // --- Web Audio Synthesizer (Retro Arcade Sound FX) ---
+      // --- Lightweight Web Audio SFX ---
       class RetroAudioSynth {
         constructor() {
           this.ctx = null;
@@ -1879,25 +1535,20 @@
           this.initContext();
           if (!this.ctx) return;
           const now = this.ctx.currentTime;
-          
-          // Dual beep (B5 -> E6)
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'square';
-          osc.frequency.setValueAtTime(987.77, now); // B5
-          osc.frequency.setValueAtTime(1318.51, now + 0.08); // E6
-          
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          
+          osc.frequency.setValueAtTime(987.77, now);
+          osc.frequency.setValueAtTime(1318.51, now + 0.08);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          
           osc.start(now);
-          osc.stop(now + 0.35);
+          osc.stop(now + 0.3);
         }
 
-        playBeep(freq = 600, duration = 0.06) {
+        playBeep(freq = 600, duration = 0.05) {
           if (this.muted) return;
           this.initContext();
           if (!this.ctx) return;
@@ -1906,7 +1557,7 @@
           const gain = this.ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.setValueAtTime(0.07, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -1919,18 +1570,17 @@
           this.initContext();
           if (!this.ctx) return;
           const now = this.ctx.currentTime;
-          // Rising synth chirp
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(440, now);
           osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.15);
+          osc.stop(now + 0.14);
         }
 
         playLaser() {
@@ -1941,14 +1591,14 @@
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(1200, now);
-          osc.frequency.exponentialRampToValueAtTime(200, now + 0.2);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.frequency.setValueAtTime(1100, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.2);
+          osc.stop(now + 0.16);
         }
 
         toggleMute() {
@@ -1960,6 +1610,17 @@
 
       const sfx = new RetroAudioSynth();
 
+      // --- Cached DOM Elements ---
+      const marqueeEl = document.getElementById('current-song-marquee');
+      const statusBadgeEl = document.getElementById('playback-status-badge');
+      const playIconEl = document.getElementById('icon-play');
+      const pauseIconEl = document.getElementById('icon-pause');
+      const timeCurrentEl = document.getElementById('time-current');
+      const timeTotalEl = document.getElementById('time-total');
+      const progressFillEl = document.getElementById('progress-bar-fill');
+      const volumeSlider = document.getElementById('volume-slider');
+      const toastContainer = document.getElementById('toast-container');
+
       // --- App State ---
       const AppState = {
         player: null,
@@ -1968,13 +1629,11 @@
         history: [],
         isPlaying: false,
         isLooping: false,
-        credits: parseInt(localStorage.getItem('rockola_credits') || '99', 10),
         apiKey: localStorage.getItem('rockola_yt_api_key') || '',
         currentTrack: null,
         queue: [],
         currentGenre: 'synthwave',
-        progressTimer: null,
-        eqAnimationTimer: null
+        progressTimer: null
       };
 
       // Load saved state from LocalStorage
@@ -1983,7 +1642,6 @@
         if (savedQueue) {
           AppState.queue = JSON.parse(savedQueue);
         } else {
-          // Default starter tracks so the rockola is vibrant right out of the box
           AppState.queue = [...CURATED_TRACKS.synthwave];
         }
 
@@ -1994,7 +1652,6 @@
           AppState.currentTrack = AppState.queue.shift();
         }
 
-        // Ensure currentTrack is not duplicated in the waiting queue
         if (AppState.currentTrack) {
           const dupIdx = AppState.queue.findIndex(item => item.videoId === AppState.currentTrack.videoId);
           if (dupIdx !== -1) {
@@ -2002,7 +1659,6 @@
           }
         }
       } catch (e) {
-        console.warn('Could not restore saved queue:', e);
         AppState.queue = [...CURATED_TRACKS.synthwave];
         AppState.currentTrack = AppState.queue.shift();
       }
@@ -2014,34 +1670,28 @@
         }
       }
 
-      // --- Toast Notification Utility ---
+      // --- Lightweight Toast ---
       function showToast(message, type = 'cyan') {
-        const container = document.getElementById('toast-container');
+        if (toastContainer.children.length >= 2) {
+          toastContainer.firstElementChild.remove();
+        }
         const toast = document.createElement('div');
         toast.className = 'toast';
         if (type === 'magenta') toast.style.borderColor = 'var(--neon-magenta)';
         if (type === 'amber') toast.style.borderColor = 'var(--neon-amber)';
-        
-        toast.innerHTML = `<span>⚡</span><span>${message}</span>`;
-        container.appendChild(toast);
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
 
         setTimeout(() => {
-          toast.style.transition = 'all 0.3s ease';
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(-10px)';
-          setTimeout(() => toast.remove(), 300);
-        }, 3200);
+          toast.remove();
+        }, 2500);
       }
 
       // --- YouTube IFrame API Initialization ---
       window.initYouTubePlayer = function() {
         if (AppState.player) return;
-        if (!window.YT || !window.YT.Player) {
-          console.warn('[Rockola] YT.Player not ready yet');
-          return;
-        }
+        if (!window.YT || !window.YT.Player) return;
 
-        console.log('[Rockola] YouTube IFrame API Ready. Initializing player...');
         const initialVideoId = AppState.currentTrack ? AppState.currentTrack.videoId : 'MV_3Dpw-BRY';
 
         try {
@@ -2071,26 +1721,23 @@
       };
 
       window.onYouTubeIframeAPIReady = function() {
-        console.log('[Rockola] onYouTubeIframeAPIReady fired');
         window.initYouTubePlayer();
       };
 
-      // Load YouTube IFrame API dynamically if not already loaded
       (function ensureYouTubeApi() {
         if (window.YT && window.YT.Player) {
           window.initYouTubePlayer();
         } else if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
           const tag = document.createElement('script');
-          tag.src = "https://www.youtube.com/iframe_api";
+          tag.src = 'https://www.youtube.com/iframe_api';
           tag.async = true;
           document.head.appendChild(tag);
         }
       })();
 
-      function onPlayerReady(event) {
-        console.log('[Rockola] Player is ready!');
+      function onPlayerReady() {
         AppState.playerReady = true;
-        const vol = parseInt(document.getElementById('volume-slider').value, 10);
+        const vol = parseInt(volumeSlider.value, 10);
         if (AppState.player && typeof AppState.player.setVolume === 'function') {
           AppState.player.setVolume(vol);
         }
@@ -2111,46 +1758,36 @@
       }
 
       function onPlayerStateChange(event) {
-        const statusBadge = document.getElementById('playback-status-badge');
-        const playIcon = document.getElementById('icon-play');
-        const pauseIcon = document.getElementById('icon-pause');
-
         switch (event.data) {
           case YT.PlayerState.PLAYING:
             AppState.isPlaying = true;
-            statusBadge.className = 'eq-status-badge status-playing';
-            statusBadge.textContent = 'REPRODUCIENDO';
-            playIcon.style.display = 'none';
-            pauseIcon.style.display = 'block';
-            startVisualizer();
+            statusBadgeEl.className = 'eq-status-badge status-playing';
+            statusBadgeEl.textContent = 'REPRODUCIENDO';
+            playIconEl.style.display = 'none';
+            pauseIconEl.style.display = 'block';
             startProgressTicker();
             break;
 
           case YT.PlayerState.PAUSED:
             AppState.isPlaying = false;
-            statusBadge.className = 'eq-status-badge status-paused';
-            statusBadge.textContent = 'PAUSADO';
-            playIcon.style.display = 'block';
-            pauseIcon.style.display = 'none';
-            stopVisualizer();
+            statusBadgeEl.className = 'eq-status-badge status-paused';
+            statusBadgeEl.textContent = 'PAUSADO';
+            playIconEl.style.display = 'block';
+            pauseIconEl.style.display = 'none';
             stopProgressTicker();
             break;
 
           case YT.PlayerState.BUFFERING:
-            statusBadge.className = 'eq-status-badge status-paused';
-            statusBadge.textContent = 'CARGANDO...';
+            statusBadgeEl.className = 'eq-status-badge status-paused';
+            statusBadgeEl.textContent = 'CARGANDO...';
             break;
 
           case YT.PlayerState.ENDED:
-            console.log('[Rockola] Canción terminada. Pasando a la siguiente...');
             AppState.isPlaying = false;
-            stopVisualizer();
             stopProgressTicker();
             if (AppState.isLooping && AppState.currentTrack) {
-              // Replay same song
               playTrack(AppState.currentTrack);
             } else {
-              // Advance to next song in queue (it dequeues automatically)
               advanceNextSong();
             }
             break;
@@ -2160,14 +1797,12 @@
         }
       }
 
-      function onPlayerError(event) {
-        console.warn('[Rockola] Error en reproductor:', event.data);
-        showToast('Esta canción tiene restricciones en YouTube. Saltando...', 'amber');
+      function onPlayerError() {
+        showToast('Video con restricciones en YouTube. Saltando...', 'amber');
         sfx.playLaser();
-        // Gracefully skip to next queued song
         setTimeout(() => {
           advanceNextSong();
-        }, 1500);
+        }, 1200);
       }
 
       // --- Playback Navigation ---
@@ -2175,31 +1810,26 @@
         if (!track || !track.videoId) return;
         AppState.currentTrack = track;
 
-        // Remove from queue so it disappears from the playlist
         const qIdx = AppState.queue.findIndex(item => item.videoId === track.videoId);
         if (qIdx !== -1) {
           AppState.queue.splice(qIdx, 1);
         }
 
         AppState.history.push(track);
+        if (AppState.history.length > 30) AppState.history.shift();
         saveQueueState();
         updateTrackDisplay();
         renderQueue();
 
         if (AppState.player && AppState.playerReady && typeof AppState.player.loadVideoById === 'function') {
           try {
-            AppState.player.loadVideoById({
-              videoId: track.videoId,
-              startSeconds: 0
-            });
+            AppState.player.loadVideoById({ videoId: track.videoId, startSeconds: 0 });
             AppState.player.playVideo();
           } catch (e) {
             try {
               AppState.player.loadVideoById(track.videoId);
               AppState.player.playVideo();
-            } catch (err) {
-              console.error('[Rockola] Error playing video:', err);
-            }
+            } catch (err) {}
           }
         } else {
           AppState.pendingVideoId = track.videoId;
@@ -2211,21 +1841,19 @@
 
       function advanceNextSong() {
         if (AppState.queue.length === 0) {
-          showToast('Fin de la lista. Añade más canciones a la cola.', 'magenta');
+          showToast('Fin de la lista. Añade más canciones.', 'magenta');
           return;
         }
-
-        // Dequeue next track and play it (it disappears from playlist)
         const nextTrack = AppState.queue.shift();
         if (nextTrack) {
           playTrack(nextTrack);
-          showToast(`▶ Reproduciendo: ${nextTrack.title.substring(0, 32)}...`);
+          showToast(`Reproduciendo: ${nextTrack.title.substring(0, 30)}...`);
         }
       }
 
       function playPrevSong() {
         if (AppState.history.length > 1) {
-          AppState.history.pop(); // Remove current
+          AppState.history.pop();
           const prevTrack = AppState.history.pop();
           if (prevTrack) {
             playTrack(prevTrack);
@@ -2239,15 +1867,14 @@
       }
 
       function updateTrackDisplay() {
-        const marqueeEl = document.getElementById('current-song-marquee');
         if (AppState.currentTrack) {
-          marqueeEl.textContent = `▶ ${AppState.currentTrack.title} — ${AppState.currentTrack.channel || 'YouTube'} • ROCKOLA NEÓN`;
+          marqueeEl.textContent = `${AppState.currentTrack.title} — ${AppState.currentTrack.channel || 'YouTube'}`;
         } else {
-          marqueeEl.textContent = 'ROCKOLA LISTA • SELECCIONA UNA CANCIÓN DE LA COLA';
+          marqueeEl.textContent = 'ROCKOLA LISTA • SELECCIONA UNA CANCIÓN';
         }
       }
 
-      // --- Progress Bar & Scrubber ---
+      // --- Progress Bar (1s lightweight ticker) ---
       function formatTime(seconds) {
         if (isNaN(seconds) || seconds < 0) return '0:00';
         const mins = Math.floor(seconds / 60);
@@ -2262,16 +1889,13 @@
           try {
             const current = AppState.player.getCurrentTime() || 0;
             const duration = AppState.player.getDuration() || 0;
-            
-            document.getElementById('time-current').textContent = formatTime(current);
-            document.getElementById('time-total').textContent = formatTime(duration);
-
+            timeCurrentEl.textContent = formatTime(current);
+            timeTotalEl.textContent = formatTime(duration);
             if (duration > 0) {
-              const pct = (current / duration) * 100;
-              document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+              progressFillEl.style.width = `${(current / duration) * 100}%`;
             }
           } catch (e) {}
-        }, 500);
+        }, 1000);
       }
 
       function stopProgressTicker() {
@@ -2281,134 +1905,88 @@
         }
       }
 
-      // Seek Bar Click
       document.getElementById('progress-bar-container').addEventListener('click', (e) => {
         if (!AppState.player || !AppState.player.getDuration) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        const width = rect.width;
-        const pct = Math.max(0, Math.min(1, clickX / width));
+        const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         const duration = AppState.player.getDuration() || 0;
         if (duration > 0) {
-          const seekTo = duration * pct;
-          AppState.player.seekTo(seekTo, true);
-          document.getElementById('progress-bar-fill').style.width = `${pct * 100}%`;
+          AppState.player.seekTo(duration * pct, true);
+          progressFillEl.style.width = `${pct * 100}%`;
           sfx.playBeep(800, 0.04);
         }
       });
 
-      // --- Equalizer Spectrum Animation ---
-      const EQ_BAR_COUNT = 24;
-      const eqContainer = document.getElementById('equalizer-bars-container');
-      const eqBars = [];
-
-      for (let i = 0; i < EQ_BAR_COUNT; i++) {
-        const bar = document.createElement('div');
-        bar.className = 'eq-bar';
-        eqContainer.appendChild(bar);
-        eqBars.push(bar);
-      }
-
-      function startVisualizer() {
-        stopVisualizer();
-        AppState.eqAnimationTimer = setInterval(() => {
-          eqBars.forEach((bar, index) => {
-            // Simulated rhythmic audio visualizer with beat wave
-            const base = Math.sin((Date.now() / 150) + index * 0.4) * 0.5 + 0.5;
-            const rand = Math.random() * 0.4;
-            const height = Math.max(4, Math.floor((base + rand) * 36));
-            bar.style.height = `${height}px`;
-          });
-        }, 80);
-      }
-
-      function stopVisualizer() {
-        if (AppState.eqAnimationTimer) {
-          clearInterval(AppState.eqAnimationTimer);
-          AppState.eqAnimationTimer = null;
-        }
-        eqBars.forEach(bar => {
-          bar.style.height = '6px';
-        });
-      }
-
       // --- Queue Rendering & Actions ---
-      function renderQueue() {
-        const listEl = document.getElementById('queue-container-list');
-        const badgeEl = document.getElementById('queue-badge-count');
-        const statsEl = document.getElementById('queue-stats-text');
+      const queueListEl = document.getElementById('queue-container-list');
+      const queueBadgeEl = document.getElementById('queue-badge-count');
+      const queueStatsEl = document.getElementById('queue-stats-text');
 
-        badgeEl.textContent = AppState.queue.length;
-        statsEl.textContent = `${AppState.queue.length} canción${AppState.queue.length === 1 ? '' : 'es'} en espera`;
+      function renderQueue() {
+        queueBadgeEl.textContent = AppState.queue.length;
+        queueStatsEl.textContent = `${AppState.queue.length} canción${AppState.queue.length === 1 ? '' : 'es'} en espera`;
 
         if (AppState.queue.length === 0) {
-          listEl.innerHTML = `
+          queueListEl.innerHTML = `
             <div class="empty-state">
               <svg class="empty-state-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
               <p>Tu cola de reproducción está vacía.</p>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">Usa el <strong>Buscador</strong> o añade temas desde <strong>Clásicos</strong>.</p>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">Usa el <strong>Buscador</strong> o añade temas desde <strong>Clásicos</strong>.</p>
             </div>
           `;
           return;
         }
 
-        listEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
         AppState.queue.forEach((item, index) => {
           const card = document.createElement('div');
           card.className = 'queue-item';
-          
           card.innerHTML = `
-            <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--neon-cyan); font-weight: 700; width: 22px;">
-              #${index + 1}
-            </span>
-            <img class="queue-item-thumb" src="${item.thumb || `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`}" alt="thumbnail" loading="lazy">
+            <span style="font-family: var(--font-mono); font-size: 0.84rem; color: var(--neon-cyan); font-weight: 700; width: 24px;">#${index + 1}</span>
+            <img class="queue-item-thumb" src="${item.thumb || `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`}" alt="" loading="lazy" decoding="async">
             <div class="queue-item-info">
               <div class="queue-item-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
-              <div class="queue-item-channel">${escapeHtml(item.channel || 'YouTube Music')}</div>
+              <div class="queue-item-channel">${escapeHtml(item.channel || 'YouTube')}</div>
             </div>
             <div class="queue-item-actions">
-              <button class="btn-touch btn-icon btn-ghost" style="min-height: 38px; min-width: 38px;" data-action="play" data-index="${index}" title="Reproducir ya (desaparece de la lista)">
-                <svg class="icon" viewBox="0 0 24 24" style="width: 18px; height: 18px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <button class="btn-touch btn-icon btn-ghost" style="min-height: 36px; min-width: 36px;" data-action="play" data-index="${index}" title="Reproducir ya">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 17px; height: 17px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
-              <button class="btn-touch btn-icon btn-ghost" style="min-height: 38px; min-width: 38px;" data-action="up" data-index="${index}" ${index === 0 ? 'disabled style="opacity: 0.3;"' : ''} title="Subir de posición">
-                <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><polyline points="18 15 12 9 6 15"></polyline></svg>
+              <button class="btn-touch btn-icon btn-ghost" style="min-height: 36px; min-width: 36px;" data-action="up" data-index="${index}" ${index === 0 ? 'disabled style="opacity: 0.3;"' : ''} title="Subir">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 15px; height: 15px;"><polyline points="18 15 12 9 6 15"></polyline></svg>
               </button>
-              <button class="btn-touch btn-icon btn-ghost" style="min-height: 38px; min-width: 38px;" data-action="down" data-index="${index}" ${index === AppState.queue.length - 1 ? 'disabled style="opacity: 0.3;"' : ''} title="Bajar de posición">
-                <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <button class="btn-touch btn-icon btn-ghost" style="min-height: 36px; min-width: 36px;" data-action="down" data-index="${index}" ${index === AppState.queue.length - 1 ? 'disabled style="opacity: 0.3;"' : ''} title="Bajar">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 15px; height: 15px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
-              <button class="btn-touch btn-icon btn-ghost" style="min-height: 38px; min-width: 38px; color: #f87171;" data-action="remove" data-index="${index}" title="Quitar de la cola">
-                <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <button class="btn-touch btn-icon btn-ghost" style="min-height: 36px; min-width: 36px; color: #f87171;" data-action="remove" data-index="${index}" title="Quitar">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 15px; height: 15px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
           `;
-
-          listEl.appendChild(card);
+          frag.appendChild(card);
         });
+        queueListEl.innerHTML = '';
+        queueListEl.appendChild(frag);
       }
 
-      // Delegate queue item clicks
-      document.getElementById('queue-container-list').addEventListener('click', (e) => {
+      queueListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
         const action = btn.dataset.action;
         const index = parseInt(btn.dataset.index, 10);
 
         if (action === 'play') {
-          sfx.playBeep(700, 0.08);
+          sfx.playBeep(700, 0.06);
           const track = AppState.queue.splice(index, 1)[0];
           playTrack(track);
         } else if (action === 'up' && index > 0) {
-          sfx.playBeep(600, 0.05);
-          const temp = AppState.queue[index];
-          AppState.queue[index] = AppState.queue[index - 1];
-          AppState.queue[index - 1] = temp;
+          sfx.playBeep(600, 0.04);
+          [AppState.queue[index], AppState.queue[index - 1]] = [AppState.queue[index - 1], AppState.queue[index]];
           saveQueueState();
           renderQueue();
         } else if (action === 'down' && index < AppState.queue.length - 1) {
-          sfx.playBeep(500, 0.05);
-          const temp = AppState.queue[index];
-          AppState.queue[index] = AppState.queue[index + 1];
-          AppState.queue[index + 1] = temp;
+          sfx.playBeep(500, 0.04);
+          [AppState.queue[index], AppState.queue[index + 1]] = [AppState.queue[index + 1], AppState.queue[index]];
           saveQueueState();
           renderQueue();
         } else if (action === 'remove') {
@@ -2420,7 +1998,6 @@
         }
       });
 
-      // Clear Queue Button
       document.getElementById('btn-clear-queue').addEventListener('click', () => {
         if (AppState.queue.length === 0) return;
         sfx.playLaser();
@@ -2430,7 +2007,6 @@
         showToast('Cola vaciada.');
       });
 
-      // Shuffle Queue
       document.getElementById('btn-shuffle-queue').addEventListener('click', () => {
         if (AppState.queue.length <= 1) return;
         sfx.playCoin();
@@ -2440,29 +2016,24 @@
         }
         saveQueueState();
         renderQueue();
-        showToast('🔀 Cola mezclada aleatoriamente');
+        showToast('Cola mezclada');
       });
 
-      // --- YouTube URL / ID Extractor (Fallback Mode) ---
+      // --- YouTube URL / ID Extractor ---
       function extractYouTubeVideoId(input) {
         if (!input) return null;
         const clean = input.trim();
-        // Check for 11 chars standard YouTube video ID directly
-        if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) {
-          return clean;
-        }
-        // Match common YouTube URL formats
+        if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
         const match = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/);
         return match ? match[1] : null;
       }
 
-      // --- Search Integration (YouTube Data API v3 + Fallback) ---
+      // --- Search & Anti-Gboard Android Virtual Keyboard Logic ---
       const searchForm = document.getElementById('search-form');
       const searchInput = document.getElementById('search-input');
       const btnClearSearch = document.getElementById('btn-clear-search');
       const searchResultsList = document.getElementById('search-results-list');
 
-      // --- Virtual On-Screen Keyboard Elements & State ---
       const virtualKeyboard = document.getElementById('virtual-keyboard');
       const keyboardPreview = document.getElementById('keyboard-preview');
       const btnCloseKeyboard = document.getElementById('btn-close-keyboard');
@@ -2473,30 +2044,37 @@
       const kbBtnSearch = document.getElementById('kb-btn-search');
       let isShiftUpper = true;
 
-      function updateClearButtonState() {
-        if (searchInput.value.length > 0) {
-          btnClearSearch.style.display = 'flex';
-        } else {
-          btnClearSearch.style.display = 'none';
-        }
-        updateKeyboardPreview();
+      // Configure Chrome VirtualKeyboard API if present so OS keyboard never pops over app
+      if ('virtualKeyboard' in navigator) {
+        try {
+          navigator.virtualKeyboard.overlaysContent = true;
+        } catch (e) {}
       }
 
-      function updateKeyboardPreview() {
-        if (!keyboardPreview) return;
-        if (searchInput.value.length > 0) {
-          keyboardPreview.textContent = searchInput.value;
-          keyboardPreview.style.color = '#ffffff';
-        } else {
-          keyboardPreview.textContent = 'Escribe una canción o artista...';
-          keyboardPreview.style.color = 'var(--text-muted)';
+      function suppressSystemKeyboard() {
+        if ('virtualKeyboard' in navigator && typeof navigator.virtualKeyboard.hide === 'function') {
+          try {
+            navigator.virtualKeyboard.hide();
+          } catch (e) {}
+        }
+      }
+
+      function updateClearButtonState() {
+        btnClearSearch.style.display = searchInput.value.length > 0 ? 'flex' : 'none';
+        if (keyboardPreview) {
+          if (searchInput.value.length > 0) {
+            keyboardPreview.textContent = searchInput.value;
+            keyboardPreview.style.color = '#ffffff';
+          } else {
+            keyboardPreview.textContent = 'Escribe canción o artista...';
+            keyboardPreview.style.color = 'var(--text-muted)';
+          }
         }
       }
 
       function showVirtualKeyboard() {
         if (virtualKeyboard) {
           virtualKeyboard.classList.add('active');
-          updateKeyboardPreview();
           updateClearButtonState();
         }
       }
@@ -2507,33 +2085,56 @@
         }
       }
 
-      // Input change events to toggle clear button & update keyboard preview
       searchInput.addEventListener('input', updateClearButtonState);
 
-      // Open virtual keyboard on focus or click in the search field
+      // Block Android Gboard/IME on touch taps by using readOnly during touch focus,
+      // while allowing external physical keyboards to unlock readOnly seamlessly on keydown.
+      searchInput.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+          searchInput.readOnly = true;
+          suppressSystemKeyboard();
+        } else {
+          searchInput.readOnly = false;
+        }
+        showVirtualKeyboard();
+      });
+
+      searchInput.addEventListener('touchstart', () => {
+        searchInput.readOnly = true;
+        suppressSystemKeyboard();
+        showVirtualKeyboard();
+      }, { passive: true });
+
       searchInput.addEventListener('focus', () => {
+        suppressSystemKeyboard();
         showVirtualKeyboard();
       });
 
       searchInput.addEventListener('click', () => {
+        suppressSystemKeyboard();
         showVirtualKeyboard();
       });
 
-      // Hide virtual keyboard when ENTER key is pressed
+      searchInput.addEventListener('blur', () => {
+        searchInput.readOnly = false;
+      });
+
+      // Allow external physical keyboard typing & handle Enter to search + hide keyboard
       searchInput.addEventListener('keydown', (e) => {
+        if (searchInput.readOnly) {
+          searchInput.readOnly = false;
+        }
         if (e.key === 'Enter') {
           hideVirtualKeyboard();
         }
       });
 
-      // Clear search button (X)
       btnClearSearch.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         sfx.playBeep(600, 0.04);
         searchInput.value = '';
         updateClearButtonState();
-        searchInput.focus();
         searchResultsList.innerHTML = `
           <div class="empty-state">
             <svg class="empty-state-icon" viewBox="0 0 24 24">
@@ -2541,12 +2142,11 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <p>Escribe el nombre de una canción o artista para buscar en YouTube.</p>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">También puedes pegar cualquier enlace como: <br><code style="color: var(--neon-cyan);">https://www.youtube.com/watch?v=...</code></p>
+            <p style="font-size: 0.82rem; color: var(--text-muted);">También puedes pegar un enlace directo: <code style="color: var(--neon-cyan);">youtube.com/watch?v=...</code></p>
           </div>
         `;
       });
 
-      // Close keyboard button
       btnCloseKeyboard.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -2554,19 +2154,17 @@
         hideVirtualKeyboard();
       });
 
-      // Hide virtual keyboard when clicking outside
       document.addEventListener('pointerdown', (e) => {
-        if (!virtualKeyboard || !virtualKeyboard.classList.contains('active')) return;
-        const clickedInside = virtualKeyboard.contains(e.target) || 
-                              searchInput.contains(e.target) || 
+        if (!virtualKeyboard.classList.contains('active')) return;
+        const clickedInside = virtualKeyboard.contains(e.target) ||
+                              searchInput.contains(e.target) ||
                               btnClearSearch.contains(e.target);
         if (!clickedInside) {
           hideVirtualKeyboard();
         }
       });
 
-      // Handle letter buttons casing update
-      const letterKeys = virtualKeyboard ? virtualKeyboard.querySelectorAll('.key-letter') : [];
+      const letterKeys = virtualKeyboard.querySelectorAll('.key-letter');
       function updateLetterCasing() {
         letterKeys.forEach(btn => {
           const char = btn.dataset.char;
@@ -2574,69 +2172,57 @@
         });
       }
 
-      // Virtual keyboard character keys
-      if (virtualKeyboard) {
-        virtualKeyboard.querySelectorAll('.kb-key[data-char]').forEach(keyBtn => {
-          keyBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const baseChar = keyBtn.dataset.char;
-            const charToInsert = keyBtn.classList.contains('key-letter') 
-              ? (isShiftUpper ? baseChar.toUpperCase() : baseChar.toLowerCase())
-              : baseChar;
+      // Single delegated listener for character keys on virtual keyboard (lighter than 38 separate listeners)
+      virtualKeyboard.addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('.kb-key[data-char]');
+        if (!keyBtn) return;
+        e.preventDefault();
+        const baseChar = keyBtn.dataset.char;
+        const charToInsert = keyBtn.classList.contains('key-letter')
+          ? (isShiftUpper ? baseChar.toUpperCase() : baseChar.toLowerCase())
+          : baseChar;
+        searchInput.value += charToInsert;
+        sfx.playBeep(isShiftUpper ? 840 : 720, 0.02);
+        updateClearButtonState();
+      });
 
-            searchInput.value += charToInsert;
-            sfx.playBeep(isShiftUpper ? 850 : 720, 0.025);
-            updateClearButtonState();
-          });
-        });
+      kbBtnShift.addEventListener('click', (e) => {
+        e.preventDefault();
+        isShiftUpper = !isShiftUpper;
+        sfx.playBeep(isShiftUpper ? 920 : 600, 0.03);
+        kbBtnShift.classList.toggle('active', isShiftUpper);
+        updateLetterCasing();
+      });
 
-        // Shift / Caps key
-        kbBtnShift.addEventListener('click', (e) => {
-          e.preventDefault();
-          isShiftUpper = !isShiftUpper;
-          sfx.playBeep(isShiftUpper ? 950 : 600, 0.03);
-          if (isShiftUpper) {
-            kbBtnShift.classList.add('active');
-          } else {
-            kbBtnShift.classList.remove('active');
-          }
-          updateLetterCasing();
-        });
-
-        // Backspace key
-        kbBtnBackspace.addEventListener('click', (e) => {
-          e.preventDefault();
-          if (searchInput.value.length > 0) {
-            searchInput.value = searchInput.value.slice(0, -1);
-            sfx.playBeep(650, 0.03);
-            updateClearButtonState();
-          }
-        });
-
-        // Spacebar key
-        kbBtnSpace.addEventListener('click', (e) => {
-          e.preventDefault();
-          searchInput.value += ' ';
-          sfx.playBeep(700, 0.025);
+      kbBtnBackspace.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (searchInput.value.length > 0) {
+          searchInput.value = searchInput.value.slice(0, -1);
+          sfx.playBeep(650, 0.025);
           updateClearButtonState();
-        });
+        }
+      });
 
-        // Clear all key on keyboard
-        kbBtnClear.addEventListener('click', (e) => {
-          e.preventDefault();
-          sfx.playBeep(500, 0.04);
-          searchInput.value = '';
-          updateClearButtonState();
-        });
+      kbBtnSpace.addEventListener('click', (e) => {
+        e.preventDefault();
+        searchInput.value += ' ';
+        sfx.playBeep(700, 0.02);
+        updateClearButtonState();
+      });
 
-        // Search trigger key on keyboard
-        kbBtnSearch.addEventListener('click', (e) => {
-          e.preventDefault();
-          sfx.playBeep(900, 0.06);
-          hideVirtualKeyboard();
-          searchForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-        });
-      }
+      kbBtnClear.addEventListener('click', (e) => {
+        e.preventDefault();
+        sfx.playBeep(500, 0.04);
+        searchInput.value = '';
+        updateClearButtonState();
+      });
+
+      kbBtnSearch.addEventListener('click', (e) => {
+        e.preventDefault();
+        sfx.playBeep(900, 0.05);
+        hideVirtualKeyboard();
+        searchForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      });
 
       searchForm.addEventListener('submit', async (e) => {
         hideVirtualKeyboard();
@@ -2646,32 +2232,22 @@
 
         sfx.playBeep(700, 0.05);
 
-        // Check if query is a direct YouTube URL or raw Video ID
         const directId = extractYouTubeVideoId(query);
         if (directId) {
           handleDirectYouTubeId(directId);
           return;
         }
 
-        // Check if user has an API Key
         if (AppState.apiKey) {
           await executeYouTubeApiSearch(query);
         } else {
-          // No API key -> Fallback guidance & quick options
           handleNoApiKeyFallback(query);
         }
       });
 
       async function handleDirectYouTubeId(videoId) {
-        searchResultsList.innerHTML = `
-          <div class="empty-state">
-            <span style="font-size: 2rem;">⚡</span>
-            <p>Enlace de YouTube detectado. Cargando información...</p>
-          </div>
-        `;
-
+        searchResultsList.innerHTML = `<div class="empty-state"><p>Cargando enlace de YouTube...</p></div>`;
         try {
-          // Attempt to fetch title via oEmbed (CORS friendly)
           const response = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
           let title = `Video de YouTube (${videoId})`;
           let author = 'YouTube';
@@ -2680,35 +2256,25 @@
             if (data.title) title = data.title;
             if (data.author_name) author = data.author_name;
           }
-
-          const track = {
-            videoId: videoId,
-            title: title,
+          renderSearchResults([{
+            videoId,
+            title,
             channel: author,
             thumb: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
-          };
-
-          renderSearchResults([track]);
-          showToast('¡Video de YouTube encontrado!');
+          }]);
+          showToast('Video de YouTube encontrado');
         } catch (err) {
-          const track = {
-            videoId: videoId,
+          renderSearchResults([{
+            videoId,
             title: `YouTube Video ID: ${videoId}`,
             channel: 'Enlace Directo',
             thumb: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
-          };
-          renderSearchResults([track]);
+          }]);
         }
       }
 
       async function executeYouTubeApiSearch(query) {
-        searchResultsList.innerHTML = `
-          <div class="empty-state">
-            <span style="font-size: 2rem; animation: spin 1s infinite linear;">⚙️</span>
-            <p>Buscando en YouTube Data API v3...</p>
-          </div>
-        `;
-
+        searchResultsList.innerHTML = `<div class="empty-state"><p>Buscando en YouTube...</p></div>`;
         const endpoint = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=10&q=${encodeURIComponent(query)}&key=${AppState.apiKey}`;
 
         try {
@@ -2716,24 +2282,17 @@
           const data = await res.json();
 
           if (data.error) {
-            console.error('[YouTube API Error]', data.error);
             searchResultsList.innerHTML = `
               <div class="empty-state" style="color: #f87171;">
                 <p><strong>Error de API Key:</strong> ${escapeHtml(data.error.message)}</p>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">
-                  Puedes pegar directamente el link del video en el buscador o revisar la clave en <em>Ajustes</em>.
-                </p>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">Pega directamente el link del video o revisa la clave en <em>Ajustes</em>.</p>
               </div>
             `;
             return;
           }
 
           if (!data.items || data.items.length === 0) {
-            searchResultsList.innerHTML = `
-              <div class="empty-state">
-                <p>No se encontraron resultados para "${escapeHtml(query)}".</p>
-              </div>
-            `;
+            searchResultsList.innerHTML = `<div class="empty-state"><p>No se encontraron resultados para "${escapeHtml(query)}".</p></div>`;
             return;
           }
 
@@ -2743,37 +2302,26 @@
             channel: item.snippet.channelTitle,
             thumb: item.snippet.thumbnails?.medium?.url || `https://img.youtube.com/vi/${item.id.videoId}/mqdefault.jpg`
           }));
-
           renderSearchResults(tracks);
-
         } catch (err) {
-          console.error('[Search Fetch Error]', err);
-          searchResultsList.innerHTML = `
-            <div class="empty-state" style="color: #f87171;">
-              <p>Error de conexión al consultar la API de YouTube.</p>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Comprueba tu conexión o ingresa un enlace directo.</p>
-            </div>
-          `;
+          searchResultsList.innerHTML = `<div class="empty-state" style="color: #f87171;"><p>Error de conexión al consultar YouTube.</p></div>`;
         }
       }
 
       function handleNoApiKeyFallback(query) {
         searchResultsList.innerHTML = `
           <div class="empty-state">
-            <div style="background: rgba(255, 0, 127, 0.1); border: 1px solid var(--neon-magenta); border-radius: 12px; padding: 18px; text-align: left; max-width: 480px; width: 100%;">
-              <h4 style="color: var(--neon-magenta); margin-bottom: 8px; font-size: 1.05rem;">💡 Búsqueda por Texto vs Enlace Directo</h4>
-              <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
-                Para buscar texto libre como <em>"${escapeHtml(query)}"</em> de forma ilimitada, añade tu <strong>YouTube API Key</strong> en la pestaña <em>Ajustes</em>.
-              </p>
-              <p style="font-size: 0.9rem; color: #ffffff; line-height: 1.5; margin-bottom: 14px;">
-                <strong>O usa el Modo Directo:</strong> Copia cualquier link de YouTube (ej. <code>https://youtube.com/watch?v=...</code>) y pégalo aquí. ¡Funciona al 100% sin API Key!
+            <div style="background: #231022; border: 1px solid var(--neon-magenta); border-radius: 8px; padding: 14px; text-align: left; max-width: 460px; width: 100%;">
+              <h4 style="color: var(--neon-magenta); margin-bottom: 6px; font-size: 0.95rem;">Búsqueda por Texto vs Enlace Directo</h4>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
+                Para buscar texto como <em>"${escapeHtml(query)}"</em> añade tu <strong>YouTube API Key</strong> en <em>Ajustes</em>, o pega un link directo (ej. <code>youtube.com/watch?v=...</code>).
               </p>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn-touch btn-magenta" style="min-height: 40px; padding: 6px 14px; font-size: 0.85rem;" onclick="document.querySelector('.tab-btn[data-tab=settings]').click()">
-                  Ir a Ajustes (Ingresar API Key)
+                <button class="btn-touch btn-magenta" style="min-height: 36px; padding: 4px 10px; font-size: 0.8rem;" onclick="document.querySelector('.tab-btn[data-tab=settings]').click()">
+                  Ir a Ajustes
                 </button>
-                <button class="btn-touch btn-cyan" style="min-height: 40px; padding: 6px 14px; font-size: 0.85rem;" onclick="document.querySelector('.tab-btn[data-tab=classics]').click()">
-                  Ver Clásicos de Rockola
+                <button class="btn-touch btn-cyan" style="min-height: 36px; padding: 4px 10px; font-size: 0.8rem;" onclick="document.querySelector('.tab-btn[data-tab=classics]').click()">
+                  Ver Clásicos
                 </button>
               </div>
             </div>
@@ -2782,23 +2330,19 @@
       }
 
       function renderSearchResults(tracks) {
-        searchResultsList.innerHTML = '';
+        const frag = document.createDocumentFragment();
         tracks.forEach(track => {
           const card = document.createElement('div');
           card.className = 'result-card';
           card.innerHTML = `
-            <img class="result-thumb" src="${track.thumb}" alt="thumb" loading="lazy">
+            <img class="result-thumb" src="${track.thumb}" alt="" loading="lazy" decoding="async">
             <div class="result-info">
               <div class="result-title" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</div>
               <div class="result-channel">${escapeHtml(track.channel)}</div>
             </div>
             <div class="result-actions">
-              <button class="btn-touch btn-cyan" style="min-height: 40px; padding: 6px 12px; font-size: 0.85rem;" data-action="add-queue">
-                + Cola
-              </button>
-              <button class="btn-touch btn-magenta" style="min-height: 40px; padding: 6px 12px; font-size: 0.85rem;" data-action="play-now">
-                ▶ Ya
-              </button>
+              <button class="btn-touch btn-cyan" style="min-height: 36px; padding: 4px 10px; font-size: 0.8rem;" data-action="add-queue">+ Cola</button>
+              <button class="btn-touch btn-magenta" style="min-height: 36px; padding: 4px 10px; font-size: 0.8rem;" data-action="play-now">▶ Ya</button>
             </div>
           `;
 
@@ -2807,90 +2351,75 @@
             AppState.queue.push(track);
             saveQueueState();
             renderQueue();
-            showToast(`Añadida a la cola: ${track.title.substring(0, 26)}...`);
+            showToast(`Añadida: ${track.title.substring(0, 26)}...`);
           });
 
           card.querySelector('[data-action=play-now]').addEventListener('click', () => {
-            sfx.playBeep(880, 0.08);
+            sfx.playBeep(880, 0.06);
             playTrack(track);
             showToast(`Reproduciendo: ${track.title.substring(0, 26)}...`);
           });
 
-          searchResultsList.appendChild(card);
+          frag.appendChild(card);
         });
+        searchResultsList.innerHTML = '';
+        searchResultsList.appendChild(frag);
       }
 
       // --- Curated Classics Rendering ---
+      const classicsGridEl = document.getElementById('classics-grid-list');
       function renderClassics(genre) {
-        const gridEl = document.getElementById('classics-grid-list');
         const tracks = CURATED_TRACKS[genre] || [];
-        gridEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
 
         tracks.forEach(track => {
           const card = document.createElement('div');
           card.className = 'classic-card';
           card.innerHTML = `
             <div class="classic-thumb-wrap">
-              <img class="classic-thumb" src="${track.thumb}" alt="thumbnail" loading="lazy">
-              <div class="classic-play-hover" title="Reproducir ahora">
-                <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--neon-magenta); display: flex; align-items: center; justify-content: center; box-shadow: var(--neon-magenta-glow);">
-                  <svg class="icon" viewBox="0 0 24 24" style="fill: #fff; width: 22px; height: 22px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                </div>
-              </div>
+              <img class="classic-thumb" src="${track.thumb}" alt="" loading="lazy" decoding="async">
             </div>
             <div class="classic-body">
               <div class="classic-title">${escapeHtml(track.title)}</div>
               <div class="classic-artist">${escapeHtml(track.channel)}</div>
-              <div style="display: flex; gap: 6px; margin-top: auto; padding-top: 6px;">
-                <button class="btn-touch btn-cyan" style="min-height: 38px; flex: 1; padding: 4px 8px; font-size: 0.8rem;" data-action="add">
-                  + Cola
-                </button>
-                <button class="btn-touch btn-magenta" style="min-height: 38px; padding: 4px 10px; font-size: 0.8rem;" data-action="play">
-                  ▶ Ya
-                </button>
+              <div style="display: flex; gap: 6px; margin-top: auto; padding-top: 4px;">
+                <button class="btn-touch btn-cyan" style="min-height: 36px; flex: 1; padding: 4px 8px; font-size: 0.78rem;" data-action="add">+ Cola</button>
+                <button class="btn-touch btn-magenta" style="min-height: 36px; padding: 4px 10px; font-size: 0.78rem;" data-action="play">▶ Ya</button>
               </div>
             </div>
           `;
-
-          // Card hover play click
-          card.querySelector('.classic-play-hover').addEventListener('click', () => {
-            sfx.playBeep(880, 0.08);
-            playTrack(track);
-            showToast(`Reproduciendo: ${track.title.substring(0, 24)}...`);
-          });
 
           card.querySelector('[data-action=add]').addEventListener('click', () => {
             sfx.playAddQueue();
             AppState.queue.push(track);
             saveQueueState();
             renderQueue();
-            showToast(`+ Añadida: ${track.title.substring(0, 24)}...`);
+            showToast(`Añadida: ${track.title.substring(0, 24)}...`);
           });
 
           card.querySelector('[data-action=play]').addEventListener('click', () => {
-            sfx.playBeep(880, 0.08);
+            sfx.playBeep(880, 0.06);
             playTrack(track);
             showToast(`Reproduciendo: ${track.title.substring(0, 24)}...`);
           });
 
-          gridEl.appendChild(card);
+          frag.appendChild(card);
         });
+
+        classicsGridEl.innerHTML = '';
+        classicsGridEl.appendChild(frag);
       }
 
-      // Add all tracks from current genre
       document.getElementById('btn-add-all-genre').addEventListener('click', () => {
         const tracks = CURATED_TRACKS[AppState.currentGenre] || [];
         if (tracks.length === 0) return;
         sfx.playAddQueue();
-        tracks.forEach(track => {
-          AppState.queue.push(track);
-        });
+        tracks.forEach(track => AppState.queue.push(track));
         saveQueueState();
         renderQueue();
         showToast(`Se añadieron ${tracks.length} canciones a la cola.`);
       });
 
-      // Genre pills
       document.querySelectorAll('.genre-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           sfx.playBeep(650, 0.04);
@@ -2909,10 +2438,8 @@
           if (tabId !== 'search') {
             hideVirtualKeyboard();
           }
-          
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
           document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-
           btn.classList.add('active');
           const pane = document.getElementById(`tab-pane-${tabId}`);
           if (pane) pane.classList.add('active');
@@ -2923,9 +2450,9 @@
         document.querySelector('.tab-btn[data-tab=settings]').click();
       });
 
-      // --- Playback Controls Listeners ---
+      // --- Playback Controls ---
       document.getElementById('btn-play-pause').addEventListener('click', () => {
-        sfx.playBeep(800, 0.06);
+        sfx.playBeep(800, 0.05);
         if (!AppState.player || !AppState.playerReady) {
           if (window.YT && window.YT.Player && !AppState.player) {
             window.initYouTubePlayer();
@@ -2936,46 +2463,34 @@
 
         if (AppState.isPlaying) {
           AppState.player.pauseVideo();
+        } else if (AppState.currentTrack) {
+          AppState.player.playVideo();
+        } else if (AppState.queue.length > 0) {
+          advanceNextSong();
         } else {
-          // If stopped or no video loaded yet, play current
-          if (AppState.currentTrack) {
-            AppState.player.playVideo();
-          } else if (AppState.queue.length > 0) {
-            advanceNextSong();
-          } else {
-            showToast('Añade una canción a la cola primero.', 'magenta');
-          }
+          showToast('Añade una canción a la cola primero.', 'magenta');
         }
       });
 
       document.getElementById('btn-next-song').addEventListener('click', () => {
-        sfx.playBeep(900, 0.06);
+        sfx.playBeep(900, 0.05);
         advanceNextSong();
       });
 
       document.getElementById('btn-prev-song').addEventListener('click', () => {
-        sfx.playBeep(700, 0.06);
+        sfx.playBeep(700, 0.05);
         playPrevSong();
       });
 
-      // Loop mode toggle
       const btnLoop = document.getElementById('btn-loop-mode');
       btnLoop.addEventListener('click', () => {
         AppState.isLooping = !AppState.isLooping;
-        sfx.playBeep(AppState.isLooping ? 950 : 500, 0.06);
-        if (AppState.isLooping) {
-          btnLoop.style.borderColor = 'var(--neon-magenta)';
-          btnLoop.style.color = 'var(--neon-magenta)';
-          showToast('Modo Repetir ACTIVADO');
-        } else {
-          btnLoop.style.borderColor = '';
-          btnLoop.style.color = '';
-          showToast('Modo Repetir desactivado');
-        }
+        sfx.playBeep(AppState.isLooping ? 950 : 500, 0.05);
+        btnLoop.style.borderColor = AppState.isLooping ? 'var(--neon-magenta)' : '';
+        btnLoop.style.color = AppState.isLooping ? 'var(--neon-magenta)' : '';
+        showToast(AppState.isLooping ? 'Modo Repetir ACTIVADO' : 'Modo Repetir desactivado');
       });
 
-      // Volume Slider
-      const volumeSlider = document.getElementById('volume-slider');
       volumeSlider.addEventListener('input', (e) => {
         const val = parseInt(e.target.value, 10);
         if (AppState.player && AppState.player.setVolume) {
@@ -2986,7 +2501,6 @@
         }
       });
 
-      // Player Mute Toggle
       const btnMutePlayer = document.getElementById('btn-mute-player');
       btnMutePlayer.addEventListener('click', () => {
         if (!AppState.player || !AppState.player.isMuted) return;
@@ -3002,31 +2516,14 @@
         }
       });
 
-      // --- Coin / Credits Simulation ---
-      const coinBtn = document.getElementById('btn-insert-coin');
-      const coinDisplay = document.getElementById('coin-counter-display');
-
-      coinBtn.addEventListener('click', () => {
-        sfx.playCoin();
-        AppState.credits += 1;
-        localStorage.setItem('rockola_credits', AppState.credits);
-        coinDisplay.textContent = `CRÉDITOS: ${AppState.credits}`;
-        showToast('🪙 ¡Moneda insertada! Créditos aumentados');
-      });
-
       // --- SFX Mute Toggle ---
       const sfxBtn = document.getElementById('btn-toggle-sfx');
       const sfxOnIcon = document.getElementById('sfx-icon-on');
       const sfxOffIcon = document.getElementById('sfx-icon-off');
 
       function updateSfxIcon(isMuted) {
-        if (isMuted) {
-          sfxOnIcon.style.display = 'none';
-          sfxOffIcon.style.display = 'block';
-        } else {
-          sfxOnIcon.style.display = 'block';
-          sfxOffIcon.style.display = 'none';
-        }
+        sfxOnIcon.style.display = isMuted ? 'none' : 'block';
+        sfxOffIcon.style.display = isMuted ? 'block' : 'none';
       }
       updateSfxIcon(sfx.muted);
 
@@ -3034,32 +2531,29 @@
         const muted = sfx.toggleMute();
         updateSfxIcon(muted);
         if (!muted) sfx.playCoin();
-        showToast(muted ? 'Efectos de sonido silenciados' : 'Efectos de sonido activados');
+        showToast(muted ? 'Sonidos silenciados' : 'Sonidos activados');
       });
 
       // --- Fullscreen Toggle ---
-      const btnFullscreen = document.getElementById('btn-fullscreen');
-      btnFullscreen.addEventListener('click', () => {
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
         sfx.playBeep(750, 0.05);
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          if (document.exitFullscreen) document.exitFullscreen();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
         }
       });
 
       // --- Settings API Key Management ---
       const apiKeyInput = document.getElementById('input-api-key');
-      const btnSaveApiKey = document.getElementById('btn-save-api-key');
-      const btnRemoveApiKey = document.getElementById('btn-remove-api-key');
       const searchModeText = document.getElementById('search-mode-text');
 
       if (AppState.apiKey) {
         apiKeyInput.value = AppState.apiKey;
-        searchModeText.innerHTML = '⚡ Modo <strong>YouTube Data API v3</strong> activo';
+        searchModeText.innerHTML = 'Modo <strong>YouTube Data API v3</strong> activo';
       }
 
-      btnSaveApiKey.addEventListener('click', () => {
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
         const key = apiKeyInput.value.trim();
         if (!key) {
           showToast('Ingresa una clave válida.', 'amber');
@@ -3068,16 +2562,16 @@
         sfx.playCoin();
         AppState.apiKey = key;
         localStorage.setItem('rockola_yt_api_key', key);
-        searchModeText.innerHTML = '⚡ Modo <strong>YouTube Data API v3</strong> activo';
-        showToast('API Key guardada correctamente.');
+        searchModeText.innerHTML = 'Modo <strong>YouTube Data API v3</strong> activo';
+        showToast('API Key guardada.');
       });
 
-      btnRemoveApiKey.addEventListener('click', () => {
+      document.getElementById('btn-remove-api-key').addEventListener('click', () => {
         sfx.playLaser();
         AppState.apiKey = '';
         localStorage.removeItem('rockola_yt_api_key');
         apiKeyInput.value = '';
-        searchModeText.innerHTML = '⚡ Modo Enlace Directo / Fallback';
+        searchModeText.textContent = 'Modo Enlace Directo / Fallback';
         showToast('API Key eliminada.');
       });
 
@@ -3086,31 +2580,39 @@
         AppState.queue = [...CURATED_TRACKS.synthwave, ...CURATED_TRACKS.rock80s];
         saveQueueState();
         renderQueue();
-        showToast('Se cargaron los éxitos iniciales en la cola.');
+        showToast('Éxitos iniciales cargados en la cola.');
       });
 
-      document.getElementById('btn-reset-all-data').addEventListener('click', () => {
-        if (!confirm('¿Restablecer toda la configuración y cola de la rockola?')) return;
+      // Double-tap reset (avoids native window.confirm on Android TV / iFrames)
+      const btnResetAll = document.getElementById('btn-reset-all-data');
+      let resetPending = false;
+      let resetTimer = null;
+      btnResetAll.addEventListener('click', () => {
+        if (!resetPending) {
+          resetPending = true;
+          btnResetAll.textContent = 'Tocar otra vez para confirmar';
+          btnResetAll.style.borderColor = 'var(--neon-magenta)';
+          btnResetAll.style.color = 'var(--neon-magenta)';
+          resetTimer = setTimeout(() => {
+            resetPending = false;
+            btnResetAll.textContent = 'Restablecer Rockola';
+            btnResetAll.style.borderColor = '';
+            btnResetAll.style.color = '';
+          }, 3000);
+          return;
+        }
+        clearTimeout(resetTimer);
         localStorage.clear();
         location.reload();
       });
 
-      // --- Autoplay Policy Unlock Modal ---
+      // --- Autoplay Unlock Modal ---
       const unlockModal = document.getElementById('unlock-modal');
-      const btnActivate = document.getElementById('btn-activate-jukebox');
-
-      btnActivate.addEventListener('click', () => {
+      document.getElementById('btn-activate-jukebox').addEventListener('click', () => {
         sfx.playCoin();
-        // Unlock Web Audio context on user gesture
         sfx.initContext();
+        unlockModal.style.display = 'none';
 
-        // Dismiss modal with smooth fade
-        unlockModal.style.opacity = '0';
-        setTimeout(() => {
-          unlockModal.style.display = 'none';
-        }, 300);
-
-        // Start playback smoothly
         if (AppState.player && AppState.playerReady && typeof AppState.player.playVideo === 'function') {
           AppState.player.playVideo();
         } else if (AppState.currentTrack) {
@@ -3119,10 +2621,9 @@
           advanceNextSong();
         }
 
-        showToast('⚡ ¡Rockola Neón Activada! Que suene la música');
+        showToast('Rockola Neón Activada');
       });
 
-      // Helper to sanitize HTML
       function escapeHtml(str) {
         if (!str) return '';
         return String(str)
@@ -3137,7 +2638,6 @@
       renderClassics('synthwave');
       renderQueue();
       updateTrackDisplay();
-
     </script>
   </body>
 </html>
